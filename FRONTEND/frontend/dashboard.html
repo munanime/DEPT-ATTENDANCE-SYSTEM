@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | CS Attendance</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+
+        <div class="logo">
+            <div class="logo-icon">CS</div>
+
+            <div class="logo-text">
+                <h2>CS Attendance</h2>
+                <p>University of Nigeria, Nsukka</p>
+            </div>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            Logout
+        </button>
+
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+
+            <div>
+                <span class="dashboard-badge">STUDENT PORTAL</span>
+
+                <h1>Welcome, <span id="studentName">Student</span>!</h1>
+
+                <p>Here's an overview of your academic attendance.</p>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT INFORMATION -->
+
+        <section class="dashboard-profile">
+
+            <h2>Student Information</h2>
+
+            <div class="profile-grid">
+
+                <div>
+                    <span>Full Name</span>
+                    <h3 id="fullName">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Matriculation Number</span>
+                    <h3 id="matricNumber">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Department</span>
+                    <h3 id="department">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Account Role</span>
+                    <h3 id="studentRole">Loading...</h3>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ATTENDANCE STATISTICS -->
+
+        <section class="statistics-section">
+
+            <h2>Attendance Overview</h2>
+
+            <div class="statistics-grid">
+
+                <div class="stat-card">
+                    <span>Total Classes</span>
+                    <h1 id="totalClasses">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Classes Attended</span>
+                    <h1 id="classesAttended">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Classes Missed</span>
+                    <h1 id="classesMissed">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance Rate</span>
+                    <h1 id="attendanceRate">0%</h1>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- AVAILABLE ATTENDANCE SESSIONS -->
+
+        <section class="mark-attendance-section">
+
+            <h2>Available Attendance Sessions</h2>
+
+            <p>
+                Select an active class session and enter the
+                attendance code provided by your lecturer.
+            </p>
+
+            <div id="availableSessions">
+
+                <p>Loading available sessions...</p>
+
+            </div>
+
+
+            <!-- MARK ATTENDANCE FORM -->
+
+            <form id="attendanceForm">
+
+                <div class="form-group">
+
+                    <label for="sessionSelect">
+                        Select Course Session
+                    </label>
+
+                    <select id="sessionSelect" required>
+
+                        <option value="">
+                            Select an available session
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="attendanceCode">
+                        Attendance Code
+                    </label>
+
+                    <input
+                        type="text"
+                        id="attendanceCode"
+                        placeholder="Enter 6-digit code"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    id="submitAttendanceButton"
+                    class="attendance-button"
+                >
+                    Mark Attendance
+                </button>
+
+                <p id="attendanceMessage" class="form-message"></p>
+
+            </form>
+
+        </section>
+
+
+        <!-- ATTENDANCE HISTORY -->
+
+        <section class="history-section">
+
+            <h2>Recent Attendance History</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="attendanceHistory">
+
+                        <tr>
+                            <td colspan="3">
+                                Loading attendance history...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

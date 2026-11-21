@@ -1,0 +1,1102 @@
+/* General Styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #172033;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* Navigation */
+
+header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 18px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    background-color: #123b2a;
+    color: white;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.logo-text h2 {
+    font-size: 19px;
+    color: #123b2a;
+}
+
+.logo-text p {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #475569;
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: #15803d;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.login-link {
+    color: #123b2a;
+    font-weight: bold;
+}
+
+.register-button {
+    background-color: #123b2a;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 7px;
+}
+
+
+/* Hero Section */
+
+.hero {
+    max-width: 1200px;
+    margin: auto;
+    padding: 100px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.badge {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-size: 55px;
+    line-height: 1.15;
+    margin-top: 25px;
+    margin-bottom: 20px;
+    color: #172033;
+}
+
+.hero h1 span {
+    color: #15803d;
+}
+
+.hero-content > p {
+    color: #64748b;
+    font-size: 16px;
+    max-width: 550px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.primary-button {
+    background-color: #123b2a;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 7px;
+}
+
+.secondary-button {
+    border: 1px solid #123b2a;
+    color: #123b2a;
+    padding: 14px 22px;
+    border-radius: 7px;
+}
+
+.primary-button:hover,
+.register-button:hover {
+    background-color: #166534;
+}
+
+.secondary-button:hover {
+    background-color: #dcfce7;
+}
+
+.hero-info {
+    display: flex;
+    gap: 35px;
+    margin-top: 50px;
+}
+
+.hero-info h3 {
+    color: #123b2a;
+    font-size: 19px;
+}
+
+.hero-info p {
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* Attendance Preview Card */
+
+.hero-card {
+    background-color: white;
+    width: 380px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.07);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 {
+    font-size: 17px;
+}
+
+.live-indicator {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 10px;
+}
+
+.attendance-circle {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: 15px solid #22c55e;
+    border-right-color: #e5e7eb;
+    margin: 35px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.attendance-circle h2 {
+    font-size: 35px;
+    color: #123b2a;
+}
+
+.attendance-circle p {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.attendance-details {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 20px;
+}
+
+.attendance-details div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.attendance-details p {
+    flex: 1;
+    font-size: 13px;
+}
+
+.attendance-details strong {
+    font-size: 13px;
+}
+
+.detail-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.green-dot {
+    background-color: #22c55e;
+}
+
+.red-dot {
+    background-color: #ef4444;
+}
+
+.preview-note {
+    color: #94a3b8;
+    font-size: 10px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+
+/* About Section */
+
+.about-section {
+    background-color: white;
+    padding: 90px 25px;
+}
+
+.section-heading {
+    max-width: 750px;
+    margin: auto;
+    text-align: center;
+}
+
+.section-heading span {
+    color: #15803d;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    font-size: 35px;
+    margin: 15px 0;
+    color: #172033;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 15px;
+}
+
+
+/* Features Section */
+
+.features-section {
+    padding: 90px 25px;
+}
+
+.features-container {
+    max-width: 1100px;
+    margin: 50px auto 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+.feature-icon {
+    width: 45px;
+    height: 45px;
+    background-color: #dcfce7;
+    color: #166534;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* Footer */
+
+footer {
+    background-color: #123b2a;
+    color: white;
+    padding: 45px 25px;
+    text-align: center;
+}
+
+.footer-content h3 {
+    margin-bottom: 10px;
+}
+
+.footer-content p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+
+    .hero {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-card {
+        width: 100%;
+        max-width: 450px;
+        margin: auto;
+    }
+
+    .features-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .hero {
+        padding: 60px 20px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero-info {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .hero-buttons a {
+        text-align: center;
+    }
+
+    .features-container {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 27px;
+    }
+
+}
+
+/* Authentication Pages */
+
+.auth-body {
+    background-color: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+}
+
+.auth-logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.auth-logo .logo-icon {
+    margin: auto;
+}
+
+.auth-logo h2 {
+    color: #123b2a;
+    margin-top: 12px;
+}
+
+.auth-logo p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.auth-card {
+    background-color: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card h1 {
+    font-size: 27px;
+    color: #172033;
+}
+
+.auth-description {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 8px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    border-color: #15803d;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background-color: #123b2a;
+    color: white;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.auth-button:hover {
+    background-color: #166534;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.auth-footer p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+.auth-footer a {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.auth-footer > a {
+    font-size: 13px;
+}
+
+.form-message {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* STUDENT DASHBOARD */
+
+.dashboard-body {
+    background-color: #f1f5f9;
+    min-height: 100vh;
+}
+
+.dashboard-header {
+    background-color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.logout-button {
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: #b91c1c;
+}
+
+.dashboard-container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 40px 25px;
+}
+
+.welcome-section {
+    margin-bottom: 35px;
+}
+
+.dashboard-badge {
+    color: #15803d;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.welcome-section h1 {
+    font-size: 32px;
+    margin: 10px 0;
+}
+
+.welcome-section p {
+    color: #64748b;
+}
+
+.dashboard-profile,
+.statistics-section,
+.history-section,
+.mark-attendance-section {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+
+.dashboard-profile h2,
+.statistics-section h2,
+.history-section h2,
+.mark-attendance-section h2 {
+    margin-bottom: 25px;
+    font-size: 20px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.profile-grid span,
+.stat-card span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.profile-grid h3 {
+    margin-top: 5px;
+    font-size: 16px;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    padding: 22px;
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.stat-card h1 {
+    margin-top: 10px;
+    color: #15803d;
+    font-size: 30px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+}
+
+th {
+    background-color: #f8fafc;
+}
+
+.mark-attendance-section p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.attendance-button {
+    background-color: #123b2a;
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+@media (max-width: 700px) {
+
+    .statistics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section h1 {
+        font-size: 25px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .statistics-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ======================================
+   AVAILABLE ATTENDANCE SESSIONS
+====================================== */
+
+.available-sessions-section {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+
+.available-sessions-section h2 {
+    margin-bottom: 8px;
+    font-size: 20px;
+}
+
+.available-sessions-section p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.attendance-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.refresh-sessions-button {
+    background-color: #123b2a;
+    color: white;
+    border: none;
+    padding: 10px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.refresh-sessions-button:hover {
+    background-color: #166534;
+}
+
+.refresh-sessions-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ======================================
+   SESSION STATUS
+====================================== */
+
+.student-session-badge {
+    display: inline-block;
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* ======================================
+   SELECT SESSION BUTTON
+====================================== */
+
+.select-session-button {
+    background-color: #15803d;
+    color: white;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.select-session-button:hover {
+    background-color: #166534;
+}
+
+
+/* ======================================
+   MARK ATTENDANCE FORM
+====================================== */
+
+.mark-attendance-section form {
+    margin-top: 25px;
+    max-width: 550px;
+}
+
+.mark-attendance-section .form-group {
+    margin-bottom: 20px;
+}
+
+.mark-attendance-section label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.mark-attendance-section input,
+.mark-attendance-section select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background-color: white;
+}
+
+.mark-attendance-section input:focus,
+.mark-attendance-section select:focus {
+    border-color: #15803d;
+}
+
+.submit-attendance-button {
+    background-color: #15803d;
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.submit-attendance-button:hover {
+    background-color: #166534;
+}
+
+.submit-attendance-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ======================================
+   ATTENDANCE MESSAGES
+====================================== */
+
+.attendance-message,
+.dashboard-message {
+    margin-top: 15px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dashboard-message {
+    margin-bottom: 20px;
+}
+
+.attendance-message.success,
+.dashboard-message.success {
+    color: #15803d;
+}
+
+.attendance-message.error,
+.dashboard-message.error {
+    color: #dc2626;
+}
+
+.attendance-message.info,
+.dashboard-message.info {
+    color: #475569;
+}
+
+
+/* ======================================
+   ATTENDANCE HISTORY BADGES
+====================================== */
+
+.attendance-history-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.attendance-history-badge.present {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.attendance-history-badge.absent {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ======================================
+   RESPONSIVE DESIGN
+====================================== */
+
+@media (max-width: 600px) {
+
+    .attendance-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .refresh-sessions-button {
+        width: 100%;
+    }
+
+    .available-sessions-section,
+    .mark-attendance-section,
+    .history-section {
+        padding: 18px;
+    }
+
+    .submit-attendance-button {
+        width: 100%;
+    }
+
+}
+
+/* ======================================
+   STUDENT ATTENDANCE CODE SYSTEM
+====================================== */
+
+#attendanceForm {
+    margin-top: 25px;
+    max-width: 500px;
+}
+
+#attendanceForm select,
+#attendanceForm input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    background-color: white;
+}
+
+#attendanceForm select:focus,
+#attendanceForm input:focus {
+    border-color: #15803d;
+}
+
+#attendanceForm .form-group {
+    margin-bottom: 20px;
+}
+
+#attendanceForm label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.attendance-button {
+    background-color: #123b2a;
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.attendance-button:hover {
+    background-color: #166534;
+}
+
+.attendance-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.available-session-card {
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.available-session-card h3 {
+    color: #123b2a;
+    margin-bottom: 10px;
+}
+
+.available-session-card p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.active-session-badge {
+    display: inline-block;
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.select-session-button {
+    display: block;
+    margin-top: 15px;
+    background-color: #123b2a;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.select-session-button:hover {
+    background-color: #166534;
+}
+
+.no-sessions {
+    background-color: #f8fafc;
+    padding: 20px;
+    border-radius: 8px;
+    color: #64748b;
+}
+
+.error-message {
+    color: #dc2626;
+}
+
+.attendance-status.present {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.attendance-status.absent {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.attendance-status.late {
+    color: #d97706;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+
+    #attendanceForm {
+        max-width: 100%;
+    }
+
+    .available-session-card {
+        padding: 15px;
+    }
+
+}

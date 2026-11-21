@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lecturer Dashboard | CS Attendance</title>
+
+    <link rel="stylesheet" href="css/lecturer-dashboard.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon">CS</div>
+
+            <div>
+                <h2>CS Attendance</h2>
+                <p>University of Nigeria, Nsukka</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <span id="lecturerHeaderName">Lecturer</span>
+            <button id="logoutButton">Logout</button>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-section">
+
+            <div>
+                <span class="badge">LECTURER PORTAL</span>
+
+                <h1>
+                    Welcome back,
+                    <span id="lecturerName">Lecturer</span>!
+                </h1>
+
+                <p>
+                    Manage your courses and monitor student attendance.
+                </p>
+            </div>
+
+            <div class="date-card">
+                <p>Today's Date</p>
+                <h3 id="currentDate">Loading...</h3>
+            </div>
+
+        </section>
+
+
+        <div id="dashboardMessage" class="message"></div>
+
+
+        <!-- LECTURER INFORMATION -->
+
+        <section class="section-card">
+
+            <h2>Lecturer Information</h2>
+
+            <div class="profile-grid">
+
+                <div>
+                    <span>Full Name</span>
+                    <h3 id="fullName">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Email Address</span>
+                    <h3 id="email">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Department</span>
+                    <h3 id="department">Loading...</h3>
+                </div>
+
+                <div>
+                    <span>Account Role</span>
+                    <h3 id="role">Lecturer</h3>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="statistics-section">
+
+            <h2>Dashboard Overview</h2>
+
+            <div class="statistics-grid">
+
+                <div class="stat-card">
+                    <span>Total Courses</span>
+                    <h1 id="totalCourses">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Students</span>
+                    <h1 id="totalStudents">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance Sessions</span>
+                    <h1 id="totalSessions">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance Rate</span>
+                    <h1 id="attendanceRate">0%</h1>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ASSIGNED COURSES -->
+
+        <section class="section-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>My Assigned Courses</h2>
+                    <p>Courses assigned to your lecturer account.</p>
+                </div>
+
+                <button id="refreshButton" class="refresh-button">
+                    Refresh
+                </button>
+
+            </div>
+
+            <div id="coursesContainer" class="courses-grid">
+                <p>Loading courses...</p>
+            </div>
+
+        </section>
+
+
+        <!-- CREATE ATTENDANCE SESSION -->
+
+        <section class="section-card">
+
+            <h2>Create Attendance Session</h2>
+
+            <p>
+                Create a new attendance session for one of your assigned courses.
+            </p>
+
+            <form id="createSessionForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="courseSelect">Select Course</label>
+
+                        <select id="courseSelect" required>
+                            <option value="">Loading courses...</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="sessionDate">Session Date</label>
+
+                        <input type="date" id="sessionDate" required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="startTime">Opening Time</label>
+
+                        <input type="time" id="startTime" required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="endTime">Closing Time</label>
+
+                        <input type="time" id="endTime" required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" id="createSessionButton">
+                    Create Attendance Session
+                </button>
+
+                <p id="createSessionMessage"></p>
+
+
+                <!-- GENERATED ATTENDANCE CODE -->
+
+                <div id="generatedCodeContainer" class="generated-code-container" style="display: none;">
+
+                    <h3>Attendance Code Generated Successfully!</h3>
+
+                    <p>
+                        Share this six-digit code with your students when you start attendance.
+                    </p>
+
+                    <div class="attendance-code-display">
+
+                        <span id="generatedAttendanceCode">------</span>
+
+                        <button type="button" id="copyAttendanceCode">
+                            Copy Code
+                        </button>
+
+                    </div>
+
+                    <p class="code-warning">
+                        Keep this code secure. Only share it with students attending this class.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- ATTENDANCE SESSIONS -->
+
+        <section class="section-card">
+
+            <h2>Recent Attendance Sessions</h2>
+
+            <p>
+                Manage your attendance sessions below.
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th>Opening Time</th>
+                            <th>Closing Time</th>
+                            <th>Attendance Code</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="sessionsTable">
+
+                        <tr>
+                            <td colspan="7">Loading sessions...</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/lecturer-dashboard.js"></script>
+
+</body>
+
+</html>

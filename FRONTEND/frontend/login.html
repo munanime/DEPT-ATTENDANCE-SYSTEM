@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | CS Attendance System</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body class="auth-body">
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            <div class="logo-icon">CS</div>
+
+            <h2>CS Attendance</h2>
+
+            <p>Department of Computer Science, UNN</p>
+        </div>
+
+
+        <div class="auth-card">
+
+            <h1>Welcome Back</h1>
+
+            <p class="auth-description">
+                Sign in to access your attendance dashboard.
+            </p>
+
+
+            <form id="loginForm">
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                     type="email"
+                     id="email"
+                     name="email"
+                     placeholder="Enter your email"
+                     autocomplete="email"
+                     required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+
+                <button type="submit" class="auth-button">
+                    Sign In
+                </button>
+
+                <p id="formMessage" class="form-message" aria-live="polite"></p>
+
+            </form>
+
+            <p class="forgot-password">
+             <a href="forgot-password.html">Forgot Password?</a>
+                </p>
+            <div class="auth-footer">
+
+                <p>
+                    Don't have an account?
+                    <a href="register.html">Create Account</a>
+                </p>
+
+                <a href="index.html">Back to Home</a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>
