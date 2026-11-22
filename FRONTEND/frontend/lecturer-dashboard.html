@@ -12,6 +12,7 @@
 
 <body>
 
+    <!-- TOP NAVIGATION -->
     <header class="topbar">
 
         <div class="brand">
@@ -34,7 +35,6 @@
     <main class="container">
 
         <!-- WELCOME SECTION -->
-
         <section class="welcome-section">
 
             <div>
@@ -62,7 +62,6 @@
 
 
         <!-- LECTURER INFORMATION -->
-
         <section class="section-card">
 
             <h2>Lecturer Information</h2>
@@ -95,7 +94,6 @@
 
 
         <!-- STATISTICS -->
-
         <section class="statistics-section">
 
             <h2>Dashboard Overview</h2>
@@ -128,7 +126,6 @@
 
 
         <!-- ASSIGNED COURSES -->
-
         <section class="section-card">
 
             <div class="section-heading">
@@ -152,7 +149,6 @@
 
 
         <!-- CREATE ATTENDANCE SESSION -->
-
         <section class="section-card">
 
             <h2>Create Attendance Session</h2>
@@ -209,8 +205,11 @@
 
 
                 <!-- GENERATED ATTENDANCE CODE -->
-
-                <div id="generatedCodeContainer" class="generated-code-container" style="display: none;">
+                <div
+                    id="generatedCodeContainer"
+                    class="generated-code-container"
+                    style="display: none;"
+                >
 
                     <h3>Attendance Code Generated Successfully!</h3>
 
@@ -240,7 +239,6 @@
 
 
         <!-- ATTENDANCE SESSIONS -->
-
         <section class="section-card">
 
             <h2>Recent Attendance Sessions</h2>
@@ -254,7 +252,6 @@
                 <table>
 
                     <thead>
-
                         <tr>
                             <th>Course</th>
                             <th>Date</th>
@@ -264,7 +261,6 @@
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="sessionsTable">
@@ -281,9 +277,383 @@
 
         </section>
 
+
+        <!-- ====================================== -->
+        <!-- STUDENT ATTENDANCE REPORTS -->
+        <!-- ====================================== -->
+
+        <section class="section-card" id="attendanceReportsSection">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Student Attendance Reports</h2>
+                    <p>Generate attendance reports for students in your courses.</p>
+                </div>
+
+            </div>
+
+
+            <!-- REPORT FILTERS -->
+            <div class="history-filters">
+
+                <div class="form-group">
+                    <label for="reportCourseSelect">Select Course</label>
+
+                    <select id="reportCourseSelect">
+                        <option value="">Select a course</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportFromDate">From Date</label>
+                    <input type="date" id="reportFromDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportToDate">To Date</label>
+                    <input type="date" id="reportToDate">
+                </div>
+
+                <div class="history-filter-actions">
+                    <button type="button" id="generateAttendanceReport">
+                        Generate Report
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- REPORT MESSAGE -->
+            <p id="attendanceReportMessage" class="message">
+                Select a course to generate an attendance report.
+            </p>
+
+
+            <!-- REPORT SUMMARY -->
+            <div
+                id="attendanceReportSummary"
+                class="statistics-grid"
+                style="display: none;"
+            >
+
+                <div class="stat-card">
+                    <span>Total Students</span>
+                    <h1 id="reportTotalStudents">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Classes Held</span>
+                    <h1 id="reportTotalClasses">0</h1>
+                </div>
+
+            </div>
+
+
+            <!-- REPORT TABLE -->
+            <div
+                id="attendanceReportContent"
+                class="table-container"
+                style="display: none;"
+            >
+
+                <h3 id="attendanceReportCourseTitle"></h3>
+
+                <!-- PDF EXPORT BUTTON -->
+                <div class="report-export-buttons">
+
+                    <button type="button" id="exportReportPDF">
+                        Download PDF
+                    </button>
+
+                </div>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Student Name</th>
+                            <th>Matric Number</th>
+                            <th>Total Classes</th>
+                            <th>Attended</th>
+                            <th>Missed</th>
+                            <th>Attendance Percentage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="attendanceReportTableBody">
+
+                        <tr>
+                            <td colspan="7">No report generated yet.</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- ATTENDANCE HISTORY -->
+        <!-- ====================================== -->
+
+        <section class="section-card" id="attendanceHistorySection">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Attendance History</h2>
+
+                    <p>
+                        Review previous attendance sessions and their statistics.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshAttendanceHistory"
+                    class="refresh-button"
+                >
+                    Refresh History
+                </button>
+
+            </div>
+
+
+            <!-- HISTORY FILTERS -->
+            <div class="history-filters">
+
+                <div class="form-group">
+
+                    <label for="historyCourseFilter">
+                        Filter by Course
+                    </label>
+
+                    <select id="historyCourseFilter">
+                        <option value="">All Courses</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="historyFromDate">
+                        From Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="historyFromDate"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="historyToDate">
+                        To Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="historyToDate"
+                    >
+
+                </div>
+
+
+                <div class="history-filter-actions">
+
+                    <button
+                        type="button"
+                        id="applyHistoryFilters"
+                        class="refresh-button"
+                    >
+                        Apply Filters
+                    </button>
+
+                    <button
+                        type="button"
+                        id="clearHistoryFilters"
+                        class="history-clear-button"
+                    >
+                        Clear
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- HISTORY MESSAGE -->
+            <p
+                id="attendanceHistoryMessage"
+                class="message"
+                aria-live="polite"
+            >
+                Loading attendance history...
+            </p>
+
+
+            <!-- HISTORY TABLE -->
+            <div class="table-container">
+
+                <table id="attendanceHistoryTable">
+
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Enrolled</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Late</th>
+                            <th>Attendance Rate</th>
+                            <th>Status</th>
+                            <th>Records</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody id="attendanceHistoryTableBody">
+
+                        <tr>
+                            <td colspan="10">
+                                Loading attendance history...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- STUDENT ATTENDANCE RECORDS -->
+        <!-- ====================================== -->
+
+        <section class="section-card" id="attendanceRecordsSection">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Student Attendance Records</h2>
+
+                    <p>
+                        View and monitor students who attended your classes.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshAttendanceRecords"
+                    class="refresh-button"
+                    style="display: none;"
+                >
+                    Refresh Records
+                </button>
+
+            </div>
+
+
+            <div id="attendanceRecordsMessage" class="message">
+                Select View Attendance on a session to see its records.
+            </div>
+
+
+            <div id="attendanceRecordsContent" style="display: none;">
+
+                <h3 id="attendanceSessionTitle">
+                    Session Attendance
+                </h3>
+
+
+                <!-- ATTENDANCE STATISTICS -->
+                <div class="statistics-grid">
+
+                    <div class="stat-card">
+                        <span>Total Records</span>
+                        <h1 id="recordTotal">0</h1>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Present</span>
+                        <h1 id="recordPresent">0</h1>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Absent</span>
+                        <h1 id="recordAbsent">0</h1>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Late</span>
+                        <h1 id="recordLate">0</h1>
+                    </div>
+
+                </div>
+
+
+                <!-- ATTENDANCE TABLE -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Matric Number</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Time Recorded</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="attendanceRecordsTable">
+
+                            <tr>
+                                <td colspan="5">
+                                    No records available.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
     </main>
 
 
+    <!-- ====================================== -->
+    <!-- PDF GENERATION LIBRARIES -->
+    <!-- ====================================== -->
+
+    <!-- jsPDF Library -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+<!-- jsPDF AutoTable Plugin -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Lecturer Dashboard JavaScript -->
+<script src="js/lecturer-dashboard.js"></script>
+    <!-- LECTURER DASHBOARD JAVASCRIPT -->
     <script src="js/lecturer-dashboard.js"></script>
 
 </body>

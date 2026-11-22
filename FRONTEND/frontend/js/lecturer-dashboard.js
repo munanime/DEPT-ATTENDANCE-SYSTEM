@@ -1,3 +1,6 @@
+// Stores the most recently generated attendance report
+let latestAttendanceReport = null;
+
 // ======================================
 // LECTURER DASHBOARD
 // ======================================
@@ -9,6 +12,7 @@ const storedUser = sessionStorage.getItem("attendanceUser");
 
 let user;
 let courseMap = new Map();
+let selectedAttendanceSessionId = null;
 
 
 // ======================================
@@ -16,48 +20,65 @@ let courseMap = new Map();
 // ======================================
 
 if (!token || !storedUser) {
-
     window.location.href = "login.html";
-
     throw new Error("Authentication required.");
-
 }
 
 try {
-
     user = JSON.parse(storedUser);
 
     if (!user || user.role !== "lecturer") {
-
         window.location.href = "login.html";
-
         throw new Error("Lecturer access required.");
-
     }
 
 } catch (error) {
-
     sessionStorage.removeItem("attendanceToken");
     sessionStorage.removeItem("attendanceUser");
-
     window.location.href = "login.html";
-
     throw error;
-
 }
 
 
 // ======================================
-// DISPLAY DATE
+// API REQUEST HELPER
 // ======================================
 
-document.getElementById("currentDate").textContent =
-    new Date().toLocaleDateString("en-NG", {
+async function apiRequest(endpoint, options = {}) {
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || "Something went wrong.");
+    }
+
+    return result;
+}
+
+
+// ======================================
+// DISPLAY CURRENT DATE
+// ======================================
+
+const currentDateElement = document.getElementById("currentDate");
+
+if (currentDateElement) {
+    currentDateElement.textContent = new Date().toLocaleDateString("en-NG", {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric"
     });
+}
 
 
 // ======================================
@@ -67,38 +88,13 @@ document.getElementById("currentDate").textContent =
 async function loadLecturerDashboard() {
 
     const message = document.getElementById("dashboardMessage");
-
-    const coursesContainer =
-        document.getElementById("coursesContainer");
+    const coursesContainer = document.getElementById("coursesContainer");
 
     try {
 
         message.textContent = "Loading dashboard...";
 
-        const response = await fetch(
-            `${API_URL}/lecturer/dashboard`,
-            {
-                method: "GET",
-
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                }
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message || "Unable to load lecturer dashboard."
-            );
-
-        }
-
-
-        // LECTURER INFORMATION
+        const result = await apiRequest("/lecturer/dashboard");
 
         const lecturer = result.lecturer;
 
@@ -147,7 +143,7 @@ async function loadLecturerDashboard() {
         displayCourses(courses);
 
 
-        // BUILD COURSE LOOKUP MAP
+        // BUILD COURSE MAP
 
         courseMap.clear();
 
@@ -156,12 +152,37 @@ async function loadLecturerDashboard() {
             const courseId = course.id || course.course_id;
 
             if (courseId) {
-
                 courseMap.set(String(courseId), course);
-
             }
 
         });
+
+
+        // POPULATE ATTENDANCE REPORT COURSE SELECTOR
+
+        const reportCourseSelect = document.getElementById(
+            "reportCourseSelect"
+        );
+
+        if (reportCourseSelect) {
+
+            reportCourseSelect.innerHTML =
+                '<option value="">Select a course</option>';
+
+            courses.forEach(course => {
+
+                const option = document.createElement("option");
+
+                option.value = course.id || course.course_id;
+
+                option.textContent =
+                    `${course.course_code || "N/A"} - ${course.course_title || course.title || "Untitled Course"}`;
+
+                reportCourseSelect.appendChild(option);
+
+            });
+
+        }
 
         message.textContent = "";
 
@@ -189,9 +210,6 @@ function displayCourses(courses) {
 
     container.innerHTML = "";
 
-
-    // POPULATE COURSE SELECTION DROPDOWN
-
     const courseSelect = document.getElementById("courseSelect");
 
     if (courseSelect) {
@@ -214,9 +232,6 @@ function displayCourses(courses) {
 
     }
 
-
-    // CHECK ASSIGNED COURSES
-
     if (!courses.length) {
 
         container.innerHTML =
@@ -225,9 +240,6 @@ function displayCourses(courses) {
         return;
 
     }
-
-
-    // DISPLAY COURSE CARDS
 
     courses.forEach(course => {
 
@@ -289,16 +301,13 @@ function getCourseName(session) {
 
     }
 
-
     const courseId = session.course_id;
 
     if (courseId && courseMap.has(String(courseId))) {
 
         const course = courseMap.get(String(courseId));
 
-        return (
-            `${course.course_code || ""} - ${course.course_title || course.title || ""}`.trim()
-        );
+        return `${course.course_code || ""} - ${course.course_title || course.title || ""}`.trim();
 
     }
 
@@ -323,27 +332,7 @@ async function loadAttendanceSessions() {
             </tr>
         `;
 
-        const response = await fetch(
-            `${API_URL}/lecturer/sessions`,
-            {
-                method: "GET",
-
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                }
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message || "Unable to load sessions."
-            );
-
-        }
+        const result = await apiRequest("/lecturer/sessions");
 
         const sessions = result.sessions || [];
 
@@ -353,18 +342,13 @@ async function loadAttendanceSessions() {
 
             table.innerHTML = `
                 <tr>
-                    <td colspan="7">
-                        No attendance sessions available.
-                    </td>
+                    <td colspan="7">No attendance sessions available.</td>
                 </tr>
             `;
 
             return;
 
         }
-
-
-        // DISPLAY EACH SESSION
 
         sessions.forEach(session => {
 
@@ -383,7 +367,8 @@ async function loadAttendanceSessions() {
             const dateCell = document.createElement("td");
 
             dateCell.textContent = session.session_date
-                ? new Date(session.session_date + "T00:00:00").toLocaleDateString("en-NG")
+                ? new Date(session.session_date + "T00:00:00")
+                    .toLocaleDateString("en-NG")
                 : "N/A";
 
 
@@ -391,16 +376,14 @@ async function loadAttendanceSessions() {
 
             const openingCell = document.createElement("td");
 
-            openingCell.textContent =
-                session.start_time || "N/A";
+            openingCell.textContent = session.start_time || "N/A";
 
 
             // CLOSING TIME
 
             const closingCell = document.createElement("td");
 
-            closingCell.textContent =
-                session.end_time || "N/A";
+            closingCell.textContent = session.end_time || "N/A";
 
 
             // ATTENDANCE CODE
@@ -420,7 +403,6 @@ async function loadAttendanceSessions() {
             codeText.textContent = attendanceCode || "Not available";
 
             codeWrapper.appendChild(codeText);
-
 
             if (attendanceCode) {
 
@@ -499,6 +481,23 @@ async function loadAttendanceSessions() {
 
             const actionsCell = document.createElement("td");
 
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+
+            viewButton.textContent = "View Attendance";
+
+            viewButton.className = "view-attendance-button";
+
+            viewButton.addEventListener("click", function() {
+                loadSessionAttendance(session.id);
+            });
+
+            actionsCell.appendChild(viewButton);
+
+
+            // SESSION CONTROLS
+
             if (session.is_ended === true) {
 
                 const endedMessage = document.createElement("span");
@@ -511,8 +510,6 @@ async function loadAttendanceSessions() {
 
             } else {
 
-                // START OR END BUTTON
-
                 const actionButton = document.createElement("button");
 
                 if (session.is_active === true) {
@@ -522,12 +519,7 @@ async function loadAttendanceSessions() {
                     actionButton.className = "end-session-button";
 
                     actionButton.addEventListener("click", function() {
-
-                        updateAttendanceSession(
-                            session.id,
-                            "deactivate"
-                        );
-
+                        updateAttendanceSession(session.id, "deactivate");
                     });
 
                 } else {
@@ -537,12 +529,7 @@ async function loadAttendanceSessions() {
                     actionButton.className = "start-session-button";
 
                     actionButton.addEventListener("click", function() {
-
-                        updateAttendanceSession(
-                            session.id,
-                            "activate"
-                        );
-
+                        updateAttendanceSession(session.id, "activate");
                     });
 
                 }
@@ -550,7 +537,7 @@ async function loadAttendanceSessions() {
                 actionsCell.appendChild(actionButton);
 
 
-                // CLOSE PERMANENTLY BUTTON
+                // PERMANENT CLOSE
 
                 const closeButton = document.createElement("button");
 
@@ -559,17 +546,12 @@ async function loadAttendanceSessions() {
                 closeButton.className = "close-session-button";
 
                 closeButton.addEventListener("click", function() {
-
                     permanentlyCloseSession(session.id);
-
                 });
 
                 actionsCell.appendChild(closeButton);
 
             }
-
-
-            // ADD ALL SEVEN CELLS
 
             row.append(
                 courseCell,
@@ -591,9 +573,7 @@ async function loadAttendanceSessions() {
 
         table.innerHTML = `
             <tr>
-                <td colspan="7">
-                    Unable to load attendance sessions.
-                </td>
+                <td colspan="7">Unable to load attendance sessions.</td>
             </tr>
         `;
 
@@ -603,7 +583,252 @@ async function loadAttendanceSessions() {
 
 
 // ======================================
-// START OR TEMPORARILY END ATTENDANCE
+// LOAD STUDENT ATTENDANCE RECORDS
+// ======================================
+
+async function loadSessionAttendance(sessionId) {
+
+    const message = document.getElementById("attendanceRecordsMessage");
+
+    const content = document.getElementById("attendanceRecordsContent");
+
+    const table = document.getElementById("attendanceRecordsTable");
+
+    const refreshButton = document.getElementById("refreshAttendanceRecords");
+
+    try {
+
+        selectedAttendanceSessionId = sessionId;
+
+        message.textContent = "Loading attendance records...";
+
+        content.style.display = "none";
+
+        refreshButton.style.display = "none";
+
+        const result = await apiRequest(
+            `/lecturer/sessions/${encodeURIComponent(sessionId)}/attendance`
+        );
+
+        console.log("ATTENDANCE RECORDS RESPONSE:", result);
+
+        const attendance =
+            result.attendance ||
+            result.records ||
+            result.attendanceRecords ||
+            [];
+
+        const records = Array.isArray(attendance) ? attendance : [];
+
+        const statistics = result.statistics || {};
+
+        const session = result.session || {};
+
+
+        // SESSION TITLE
+
+        document.getElementById("attendanceSessionTitle").textContent =
+            `Attendance Records - ${getCourseName(session)}`;
+
+
+        // STATISTICS
+
+        const presentCount = records.filter(record =>
+            String(record.status || record.attendance_status || "present")
+                .toLowerCase() === "present"
+        ).length;
+
+        const absentCount = records.filter(record =>
+            String(record.status || record.attendance_status || "")
+                .toLowerCase() === "absent"
+        ).length;
+
+        const lateCount = records.filter(record =>
+            String(record.status || record.attendance_status || "")
+                .toLowerCase() === "late"
+        ).length;
+
+        document.getElementById("recordTotal").textContent =
+            statistics.total_records ?? records.length;
+
+        document.getElementById("recordPresent").textContent =
+            statistics.present ?? presentCount;
+
+        document.getElementById("recordAbsent").textContent =
+            statistics.absent ?? absentCount;
+
+        document.getElementById("recordLate").textContent =
+            statistics.late ?? lateCount;
+
+
+        // DISPLAY RECORDS
+
+        table.innerHTML = "";
+
+        if (!records.length) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        No students have marked attendance for this session.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            records.forEach(record => {
+
+                const row = document.createElement("tr");
+
+                const student =
+                    record.student ||
+                    record.students ||
+                    record.profile ||
+                    record.user ||
+                    {};
+
+
+                // NAME
+
+                const nameCell = document.createElement("td");
+
+                nameCell.textContent =
+                    student.full_name ||
+                    student.name ||
+                    record.student_name ||
+                    "Unknown Student";
+
+
+                // MATRIC NUMBER
+
+                const matricCell = document.createElement("td");
+
+                matricCell.textContent =
+                    student.matric_number ||
+                    student.registration_number ||
+                    record.matric_number ||
+                    "N/A";
+
+
+                // EMAIL
+
+                const emailCell = document.createElement("td");
+
+                emailCell.textContent =
+                    student.email ||
+                    record.email ||
+                    "N/A";
+
+
+                // STATUS
+
+                const statusCell = document.createElement("td");
+
+                const statusBadge = document.createElement("span");
+
+                const status = String(
+                    record.status ||
+                    record.attendance_status ||
+                    "present"
+                ).toLowerCase();
+
+                statusBadge.textContent =
+                    status.charAt(0).toUpperCase() + status.slice(1);
+
+                statusBadge.className = `status ${status}`;
+
+                statusCell.appendChild(statusBadge);
+
+
+                // TIME
+
+                const timeCell = document.createElement("td");
+
+                const recordedAt =
+                    record.recorded_at ||
+                    record.marked_at ||
+                    record.created_at ||
+                    record.timestamp;
+
+                timeCell.textContent = recordedAt
+                    ? new Date(recordedAt).toLocaleString("en-NG")
+                    : "N/A";
+
+                row.append(
+                    nameCell,
+                    matricCell,
+                    emailCell,
+                    statusCell,
+                    timeCell
+                );
+
+                table.appendChild(row);
+
+            });
+
+        }
+
+        content.style.display = "block";
+
+        refreshButton.style.display = "inline-block";
+
+        message.textContent = "Attendance records loaded successfully.";
+
+        document.getElementById("attendanceRecordsSection").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        console.error("Attendance records error:", error);
+
+        message.textContent = error.message;
+
+        content.style.display = "none";
+
+    }
+
+}
+
+
+// ======================================
+// REFRESH ATTENDANCE RECORDS
+// ======================================
+
+const refreshAttendanceRecordsButton =
+    document.getElementById("refreshAttendanceRecords");
+
+if (refreshAttendanceRecordsButton) {
+
+    refreshAttendanceRecordsButton.addEventListener("click", async function() {
+
+        if (!selectedAttendanceSessionId) return;
+
+        this.disabled = true;
+
+        this.textContent = "Refreshing...";
+
+        try {
+
+            await loadSessionAttendance(selectedAttendanceSessionId);
+
+        } finally {
+
+            this.disabled = false;
+
+            this.textContent = "Refresh Records";
+
+        }
+
+    });
+
+}
+
+
+// ======================================
+// START OR END ATTENDANCE
 // ======================================
 
 async function updateAttendanceSession(sessionId, action) {
@@ -628,40 +853,14 @@ async function updateAttendanceSession(sessionId, action) {
 
     }
 
-
-    const confirmed = confirm(confirmationMessage);
-
-    if (!confirmed) {
-
-        return;
-
-    }
-
+    if (!confirm(confirmationMessage)) return;
 
     try {
 
-        const response = await fetch(
-            `${API_URL}/lecturer/sessions/${encodeURIComponent(sessionId)}/${action}`,
-            {
-                method: "PATCH",
-
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                }
-            }
+        const result = await apiRequest(
+            `/lecturer/sessions/${encodeURIComponent(sessionId)}/${action}`,
+            { method: "PATCH" }
         );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message || "Unable to update attendance session."
-            );
-
-        }
-
 
         alert(
             result.message ||
@@ -670,10 +869,11 @@ async function updateAttendanceSession(sessionId, action) {
                 : "Attendance ended successfully!")
         );
 
-
         await loadAttendanceSessions();
 
         await loadLecturerDashboard();
+
+        await loadAttendanceHistory();
 
     } catch (error) {
 
@@ -687,7 +887,7 @@ async function updateAttendanceSession(sessionId, action) {
 
 
 // ======================================
-// PERMANENTLY CLOSE ATTENDANCE SESSION
+// PERMANENTLY CLOSE SESSION
 // ======================================
 
 async function permanentlyCloseSession(sessionId) {
@@ -700,58 +900,31 @@ async function permanentlyCloseSession(sessionId) {
         "Are you absolutely sure you want to continue?"
     );
 
-    if (!confirmed) {
-
-        return;
-
-    }
-
+    if (!confirmed) return;
 
     const secondConfirmation = confirm(
         "Final confirmation: permanently close this attendance session?"
     );
 
-    if (!secondConfirmation) {
-
-        return;
-
-    }
-
+    if (!secondConfirmation) return;
 
     try {
 
-        const response = await fetch(
-            `${API_URL}/lecturer/sessions/${encodeURIComponent(sessionId)}/close`,
-            {
-                method: "PATCH",
-
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                }
-            }
+        const result = await apiRequest(
+            `/lecturer/sessions/${encodeURIComponent(sessionId)}/close`,
+            { method: "PATCH" }
         );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message || "Unable to permanently close session."
-            );
-
-        }
-
 
         alert(
             result.message ||
             "Attendance session permanently closed successfully."
         );
 
-
         await loadAttendanceSessions();
 
         await loadLecturerDashboard();
+
+        await loadAttendanceHistory();
 
     } catch (error) {
 
@@ -768,8 +941,7 @@ async function permanentlyCloseSession(sessionId) {
 // CREATE ATTENDANCE SESSION
 // ======================================
 
-const createSessionForm =
-    document.getElementById("createSessionForm");
+const createSessionForm = document.getElementById("createSessionForm");
 
 if (createSessionForm) {
 
@@ -777,23 +949,17 @@ if (createSessionForm) {
 
         event.preventDefault();
 
-        const courseId =
-            document.getElementById("courseSelect").value;
+        const courseId = document.getElementById("courseSelect").value;
 
-        const sessionDate =
-            document.getElementById("sessionDate").value;
+        const sessionDate = document.getElementById("sessionDate").value;
 
-        const startTime =
-            document.getElementById("startTime").value;
+        const startTime = document.getElementById("startTime").value;
 
-        const endTime =
-            document.getElementById("endTime").value;
+        const endTime = document.getElementById("endTime").value;
 
-        const message =
-            document.getElementById("createSessionMessage");
+        const message = document.getElementById("createSessionMessage");
 
-        const button =
-            document.getElementById("createSessionButton");
+        const button = document.getElementById("createSessionButton");
 
         const generatedCodeContainer =
             document.getElementById("generatedCodeContainer");
@@ -802,21 +968,17 @@ if (createSessionForm) {
             document.getElementById("generatedAttendanceCode");
 
 
-        // VALIDATE FORM
+        // VALIDATION
 
         if (!courseId || !sessionDate || !startTime || !endTime) {
 
-            message.textContent =
-                "Please complete all fields.";
+            message.textContent = "Please complete all fields.";
 
             message.style.color = "red";
 
             return;
 
         }
-
-
-        // VALIDATE TIME
 
         if (endTime <= startTime) {
 
@@ -828,7 +990,6 @@ if (createSessionForm) {
             return;
 
         }
-
 
         try {
 
@@ -842,54 +1003,24 @@ if (createSessionForm) {
 
             generatedCodeContainer.style.display = "none";
 
+            const result = await apiRequest("/lecturer/sessions", {
 
-            const response = await fetch(
-                `${API_URL}/lecturer/sessions`,
-                {
-                    method: "POST",
+                method: "POST",
 
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    },
+                body: JSON.stringify({
+                    course_id: courseId,
+                    session_date: sessionDate,
+                    start_time: startTime,
+                    end_time: endTime
+                })
 
-                    body: JSON.stringify({
-
-                        course_id: courseId,
-
-                        session_date: sessionDate,
-
-                        start_time: startTime,
-
-                        end_time: endTime
-
-                    })
-
-                }
-            );
-
-
-            const result = await response.json();
-
-
-            if (!response.ok || !result.success) {
-
-                throw new Error(
-                    result.message ||
-                    "Unable to create attendance session."
-                );
-
-            }
-
+            });
 
             message.textContent =
                 result.message ||
                 "Attendance session created successfully!";
 
             message.style.color = "green";
-
-
-            // DISPLAY GENERATED ATTENDANCE CODE
 
             const attendanceCode =
                 result.session?.attendance_code ||
@@ -906,26 +1037,20 @@ if (createSessionForm) {
 
                 generatedCodeContainer.style.display = "none";
 
-                console.error(
-                    "Attendance code was not returned by backend:",
-                    result
-                );
-
                 message.textContent +=
-                    " However, no attendance code was returned. Please check the backend response.";
+                    " However, no attendance code was returned.";
 
             }
 
-
             createSessionForm.reset();
-
 
             await loadLecturerDashboard();
 
+            populateHistoryCourseFilter();
+
             await loadAttendanceSessions();
 
-
-            // BRING GENERATED CODE INTO VIEW
+            await loadAttendanceHistory();
 
             if (attendanceCode) {
 
@@ -978,9 +1103,7 @@ if (copyAttendanceCodeButton) {
             this.textContent = "Copied!";
 
             setTimeout(() => {
-
                 this.textContent = "Copy Code";
-
             }, 2000);
 
         } catch (error) {
@@ -990,6 +1113,438 @@ if (copyAttendanceCodeButton) {
         }
 
     });
+
+}
+
+
+// ======================================
+// ATTENDANCE HISTORY
+// ======================================
+
+
+// POPULATE COURSE FILTER
+
+function populateHistoryCourseFilter() {
+
+    const select = document.getElementById("historyCourseFilter");
+
+    if (!select) return;
+
+    const selectedValue = select.value;
+
+    select.innerHTML = '<option value="">All Courses</option>';
+
+    courseMap.forEach((course, courseId) => {
+
+        const option = document.createElement("option");
+
+        option.value = courseId;
+
+        option.textContent =
+            `${course.course_code || "Course"} - ${course.course_title || course.title || "Untitled"}`;
+
+        select.appendChild(option);
+
+    });
+
+    select.value = selectedValue;
+
+}
+
+
+// FORMAT DATE
+
+function formatHistoryDate(dateValue) {
+
+    if (!dateValue) return "N/A";
+
+    const date = new Date(`${dateValue}T00:00:00`);
+
+    if (Number.isNaN(date.getTime())) return dateValue;
+
+    return date.toLocaleDateString("en-NG", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+
+// FORMAT TIME
+
+function formatHistoryTime(timeValue) {
+
+    if (!timeValue) return "N/A";
+
+    const parts = String(timeValue).split(":");
+
+    if (parts.length < 2) return timeValue;
+
+    let hours = Number(parts[0]);
+
+    const minutes = parts[1];
+
+    if (!Number.isFinite(hours)) return timeValue;
+
+    const period = hours >= 12 ? "PM" : "AM";
+
+    hours = hours % 12 || 12;
+
+    return `${hours}:${minutes} ${period}`;
+
+}
+
+
+// ======================================
+// LOAD ATTENDANCE HISTORY
+// ======================================
+
+async function loadAttendanceHistory() {
+
+    const message =
+        document.getElementById("attendanceHistoryMessage");
+
+    const tableBody =
+        document.getElementById("attendanceHistoryTableBody");
+
+    if (!message || !tableBody) return;
+
+    const courseId =
+        document.getElementById("historyCourseFilter")?.value || "";
+
+    const fromDate =
+        document.getElementById("historyFromDate")?.value || "";
+
+    const toDate =
+        document.getElementById("historyToDate")?.value || "";
+
+
+    // VALIDATE DATES
+
+    if (fromDate && toDate && fromDate > toDate) {
+
+        message.textContent =
+            "The From Date cannot be later than the To Date.";
+
+        message.style.color = "#dc2626";
+
+        return;
+
+    }
+
+
+    // BUILD FILTER PARAMETERS
+
+    const params = new URLSearchParams();
+
+    if (courseId) params.set("course_id", courseId);
+
+    if (fromDate) params.set("from_date", fromDate);
+
+    if (toDate) params.set("to_date", toDate);
+
+    const queryString = params.toString();
+
+    const endpoint =
+        `/lecturer/attendance-history${queryString ? `?${queryString}` : ""}`;
+
+
+    // LOADING STATE
+
+    message.textContent = "Loading attendance history...";
+
+    message.style.color = "#64748b";
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="10">Loading attendance history...</td>
+        </tr>
+    `;
+
+
+    try {
+
+        const result = await apiRequest(endpoint, {
+            method: "GET"
+        });
+
+        console.log("ATTENDANCE HISTORY RESPONSE:", result);
+
+        const history = Array.isArray(result.history)
+            ? result.history
+            : [];
+
+        tableBody.innerHTML = "";
+
+
+        // NO RECORDS
+
+        if (history.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10">
+                        No attendance history found for the selected filters.
+                    </td>
+                </tr>
+            `;
+
+            message.textContent = "No attendance history found.";
+
+            message.style.color = "#64748b";
+
+            return;
+
+        }
+
+
+        // DISPLAY HISTORY
+
+        history.forEach(session => {
+
+            const stats = session.statistics || {};
+
+            const row = document.createElement("tr");
+
+
+            // COURSE
+
+            const courseCell = document.createElement("td");
+
+            courseCell.textContent =
+                `${session.course_code || "N/A"} - ${session.course_title || "Unknown Course"}`;
+
+
+            // DATE
+
+            const dateCell = document.createElement("td");
+
+            dateCell.textContent =
+                formatHistoryDate(session.session_date);
+
+
+            // TIME
+
+            const timeCell = document.createElement("td");
+
+            timeCell.textContent =
+                `${formatHistoryTime(session.start_time)} - ${formatHistoryTime(session.end_time)}`;
+
+
+            // ENROLLED
+
+            const enrolledCell = document.createElement("td");
+
+            enrolledCell.textContent =
+                stats.total_students ?? 0;
+
+
+            // PRESENT
+
+            const presentCell = document.createElement("td");
+
+            presentCell.textContent =
+                stats.present ?? 0;
+
+
+            // ABSENT
+
+            const absentCell = document.createElement("td");
+
+            absentCell.textContent =
+                stats.absent ?? 0;
+
+
+            // LATE
+
+            const lateCell = document.createElement("td");
+
+            lateCell.textContent =
+                stats.late ?? 0;
+
+
+            // ATTENDANCE RATE
+
+            const rateCell = document.createElement("td");
+
+            rateCell.textContent =
+                `${stats.attendance_percentage ?? 0}%`;
+
+
+            // STATUS
+
+            const statusCell = document.createElement("td");
+
+            const statusBadge = document.createElement("span");
+
+            if (session.is_ended) {
+
+                statusBadge.textContent = "Completed";
+
+                statusBadge.className = "status completed";
+
+            } else if (session.is_active) {
+
+                statusBadge.textContent = "Active";
+
+                statusBadge.className = "status active";
+
+            } else {
+
+                statusBadge.textContent = "Inactive";
+
+                statusBadge.className = "status inactive";
+
+            }
+
+            statusCell.appendChild(statusBadge);
+
+
+            // VIEW RECORDS
+
+            const recordsCell = document.createElement("td");
+
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+
+            viewButton.textContent = "View Records";
+
+            viewButton.className = "history-view-button";
+
+            viewButton.addEventListener("click", () => {
+                loadSessionAttendance(session.id);
+            });
+
+            recordsCell.appendChild(viewButton);
+
+
+            // ADD ROW
+
+            row.append(
+                courseCell,
+                dateCell,
+                timeCell,
+                enrolledCell,
+                presentCell,
+                absentCell,
+                lateCell,
+                rateCell,
+                statusCell,
+                recordsCell
+            );
+
+            tableBody.appendChild(row);
+
+        });
+
+
+        message.textContent =
+            `${history.length} attendance session(s) found.`;
+
+        message.style.color = "#15803d";
+
+
+    } catch (error) {
+
+        console.error("Attendance history loading error:", error);
+
+        message.textContent =
+            error.message || "Unable to load attendance history.";
+
+        message.style.color = "#dc2626";
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="10">
+                    Failed to load attendance history.
+                    Check the browser console for details.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// ======================================
+// ATTENDANCE HISTORY FILTER CONTROLS
+// ======================================
+
+
+// APPLY FILTERS
+
+const applyHistoryFiltersButton =
+    document.getElementById("applyHistoryFilters");
+
+if (applyHistoryFiltersButton) {
+
+    applyHistoryFiltersButton.addEventListener(
+        "click",
+        loadAttendanceHistory
+    );
+
+}
+
+
+// CLEAR FILTERS
+
+const clearHistoryFiltersButton =
+    document.getElementById("clearHistoryFilters");
+
+if (clearHistoryFiltersButton) {
+
+    clearHistoryFiltersButton.addEventListener(
+        "click",
+        async function() {
+
+            document.getElementById("historyCourseFilter").value = "";
+
+            document.getElementById("historyFromDate").value = "";
+
+            document.getElementById("historyToDate").value = "";
+
+            await loadAttendanceHistory();
+
+        }
+    );
+
+}
+
+
+// REFRESH HISTORY
+
+const refreshAttendanceHistoryButton =
+    document.getElementById("refreshAttendanceHistory");
+
+if (refreshAttendanceHistoryButton) {
+
+    refreshAttendanceHistoryButton.addEventListener(
+        "click",
+        async function() {
+
+            this.disabled = true;
+
+            const originalText = this.textContent;
+
+            this.textContent = "Refreshing...";
+
+            try {
+
+                await loadAttendanceHistory();
+
+            } finally {
+
+                this.disabled = false;
+
+                this.textContent = originalText;
+
+            }
+
+        }
+    );
 
 }
 
@@ -1015,6 +1570,10 @@ if (refreshButton) {
 
             await loadAttendanceSessions();
 
+            populateHistoryCourseFilter();
+
+            await loadAttendanceHistory();
+
         } finally {
 
             this.disabled = false;
@@ -1032,8 +1591,11 @@ if (refreshButton) {
 // LOGOUT
 // ======================================
 
-document.getElementById("logoutButton")
-    .addEventListener("click", function() {
+const logoutButton = document.getElementById("logoutButton");
+
+if (logoutButton) {
+
+    logoutButton.addEventListener("click", function() {
 
         sessionStorage.removeItem("attendanceToken");
 
@@ -1042,6 +1604,8 @@ document.getElementById("logoutButton")
         window.location.href = "login.html";
 
     });
+
+}
 
 
 // ======================================
@@ -1052,8 +1616,511 @@ async function initializeDashboard() {
 
     await loadLecturerDashboard();
 
+    populateHistoryCourseFilter();
+
     await loadAttendanceSessions();
+
+    await loadAttendanceHistory();
 
 }
 
 initializeDashboard();
+
+
+// ======================================
+// GENERATE STUDENT ATTENDANCE REPORT
+// ======================================
+
+const generateAttendanceReportButton = document.getElementById(
+    "generateAttendanceReport"
+);
+
+
+if (generateAttendanceReportButton) {
+
+    generateAttendanceReportButton.addEventListener(
+        "click",
+        async function() {
+
+            const courseId = document.getElementById(
+                "reportCourseSelect"
+            ).value;
+
+            const fromDate = document.getElementById(
+                "reportFromDate"
+            ).value;
+
+            const toDate = document.getElementById(
+                "reportToDate"
+            ).value;
+
+            const message = document.getElementById(
+                "attendanceReportMessage"
+            );
+
+            const summary = document.getElementById(
+                "attendanceReportSummary"
+            );
+
+            const content = document.getElementById(
+                "attendanceReportContent"
+            );
+
+            const tableBody = document.getElementById(
+                "attendanceReportTableBody"
+            );
+
+
+            // VALIDATE COURSE
+
+            if (!courseId) {
+
+                message.textContent = "Please select a course.";
+
+                message.style.color = "red";
+
+                return;
+
+            }
+
+
+            // VALIDATE DATE RANGE
+
+            if (fromDate && toDate && fromDate > toDate) {
+
+                message.textContent =
+                    "The starting date cannot be later than the ending date.";
+
+                message.style.color = "red";
+
+                return;
+
+            }
+
+
+            try {
+
+                this.disabled = true;
+
+                this.textContent = "Generating Report...";
+
+                message.textContent =
+                    "Generating attendance report. Please wait...";
+
+                message.style.color = "#64748b";
+
+                summary.style.display = "none";
+
+                content.style.display = "none";
+
+
+                // BUILD API REQUEST
+
+                const params = new URLSearchParams({
+
+                    course_id: courseId
+
+                });
+
+
+                if (fromDate) {
+
+                    params.append("from_date", fromDate);
+
+                }
+
+
+                if (toDate) {
+
+                    params.append("to_date", toDate);
+
+                }
+
+
+                // REQUEST REPORT FROM BACKEND
+
+                const result = await apiRequest(
+
+                    `/lecturer/attendance-report?${params.toString()}`,
+
+                    {
+                        method: "GET"
+                    }
+
+                );
+
+
+                // SAVE REPORT FOR PDF EXPORT
+
+                latestAttendanceReport = result;
+
+
+                // DISPLAY SUMMARY
+
+                document.getElementById(
+                    "reportTotalStudents"
+                ).textContent = result.summary.total_students;
+
+                document.getElementById(
+                    "reportTotalClasses"
+                ).textContent = result.summary.total_classes;
+
+
+                // DISPLAY COURSE TITLE
+
+                document.getElementById(
+                    "attendanceReportCourseTitle"
+                ).textContent =
+
+                    `${result.course.course_code} - ${result.course.course_title}`;
+
+
+                // CLEAR OLD TABLE DATA
+
+                tableBody.innerHTML = "";
+
+
+                // CHECK IF STUDENTS EXIST
+
+                if (!result.students || result.students.length === 0) {
+
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7">
+                                No enrolled students found for this course.
+                            </td>
+                        </tr>
+                    `;
+
+                } else {
+
+                    result.students.forEach((student, index) => {
+
+                        const row = document.createElement("tr");
+
+
+                        const values = [
+
+                            index + 1,
+
+                            student.full_name,
+
+                            student.matric_number,
+
+                            student.total_classes,
+
+                            student.classes_attended,
+
+                            student.classes_missed,
+
+                            `${student.attendance_percentage}%`
+
+                        ];
+
+
+                        values.forEach(value => {
+
+                            const cell = document.createElement("td");
+
+                            cell.textContent = value;
+
+                            row.appendChild(cell);
+
+                        });
+
+
+                        tableBody.appendChild(row);
+
+                    });
+
+                }
+
+
+                summary.style.display = "grid";
+
+                content.style.display = "block";
+
+                message.textContent =
+                    "Attendance report generated successfully.";
+
+                message.style.color = "green";
+
+
+                // SCROLL TO REPORT
+
+                content.scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "start"
+
+                });
+
+
+            } catch (error) {
+
+                console.error(
+                    "Attendance report error:",
+                    error
+                );
+
+                message.textContent = error.message;
+
+                message.style.color = "red";
+
+            } finally {
+
+                this.disabled = false;
+
+                this.textContent = "Generate Report";
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// ======================================
+// EXPORT ATTENDANCE REPORT AS PDF
+// ======================================
+
+const exportReportPDFButton = document.getElementById(
+    "exportReportPDF"
+);
+
+if (exportReportPDFButton) {
+
+    exportReportPDFButton.addEventListener("click", function () {
+
+        // CHECK IF A REPORT HAS BEEN GENERATED
+
+        if (!latestAttendanceReport) {
+
+            alert("Please generate an attendance report first.");
+
+            return;
+
+        }
+
+
+        // CHECK PDF LIBRARIES
+
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+
+            alert(
+                "PDF library could not load. Please check your internet connection and refresh the page."
+            );
+
+            return;
+
+        }
+
+
+        const { jsPDF } = window.jspdf;
+
+        const doc = new jsPDF("landscape");
+
+        const report = latestAttendanceReport;
+
+        const course = report.course || {};
+
+        const summary = report.summary || {};
+
+        const students = Array.isArray(report.students)
+            ? report.students
+            : [];
+
+        const reportPeriod = report.report_period || {};
+
+
+        // CHECK AUTOTABLE PLUGIN
+
+        if (typeof doc.autoTable !== "function") {
+
+            alert(
+                "The PDF table library could not load. Please refresh the page and try again."
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // DOCUMENT TITLE
+        // ======================================
+
+        doc.setFontSize(20);
+
+        doc.setFont("helvetica", "bold");
+
+        doc.text("STUDENT ATTENDANCE REPORT", 148, 18, {
+            align: "center"
+        });
+
+
+        // ======================================
+        // COURSE INFORMATION
+        // ======================================
+
+        doc.setFontSize(11);
+
+        doc.setFont("helvetica", "normal");
+
+        const courseCode = course.course_code || "N/A";
+
+        const courseTitle =
+            course.course_title ||
+            course.title ||
+            "Untitled Course";
+
+        doc.text(
+            `Course: ${courseCode} - ${courseTitle}`,
+            14,
+            32
+        );
+
+        doc.text(
+            `Total Students: ${summary.total_students ?? students.length}`,
+            14,
+            40
+        );
+
+        doc.text(
+            `Total Classes Held: ${summary.total_classes ?? 0}`,
+            14,
+            48
+        );
+
+
+        // REPORTING PERIOD
+
+        const fromDate = reportPeriod.from_date || "Not specified";
+
+        const toDate = reportPeriod.to_date || "Not specified";
+
+        doc.text(
+            `From: ${fromDate}    To: ${toDate}`,
+            14,
+            56
+        );
+
+
+        // ======================================
+        // STUDENT ATTENDANCE TABLE
+        // ======================================
+
+        const tableRows = students.map((student, index) => [
+
+            index + 1,
+
+            student.full_name || "Unknown Student",
+
+            student.matric_number || "N/A",
+
+            student.total_classes ?? 0,
+
+            student.classes_attended ?? 0,
+
+            student.classes_missed ?? 0,
+
+            `${student.attendance_percentage ?? 0}%`
+
+        ]);
+
+
+        doc.autoTable({
+
+            startY: 65,
+
+            head: [[
+                "S/N",
+                "Student Name",
+                "Matric Number",
+                "Total Classes",
+                "Attended",
+                "Missed",
+                "Attendance"
+            ]],
+
+            body: tableRows,
+
+            theme: "grid",
+
+            styles: {
+                fontSize: 9,
+                cellPadding: 3
+            },
+
+            headStyles: {
+                fillColor: [30, 64, 175],
+                textColor: 255,
+                fontStyle: "bold"
+            },
+
+            alternateRowStyles: {
+                fillColor: [240, 245, 250]
+            },
+
+            margin: {
+                left: 14,
+                right: 14
+            },
+
+            didDrawPage: function () {
+                // Footer is added below after all pages are created.
+            }
+
+        });
+
+
+        // ======================================
+        // FOOTER
+        // ======================================
+
+        const pageCount = doc.internal.getNumberOfPages();
+
+        for (let i = 1; i <= pageCount; i++) {
+
+            doc.setPage(i);
+
+            doc.setFontSize(8);
+
+            doc.setFont("helvetica", "normal");
+
+            doc.text(
+                `Generated on: ${new Date().toLocaleString("en-NG")}`,
+                14,
+                doc.internal.pageSize.height - 10
+            );
+
+            doc.text(
+                `Page ${i} of ${pageCount}`,
+                doc.internal.pageSize.width - 14,
+                doc.internal.pageSize.height - 10,
+                { align: "right" }
+            );
+
+        }
+
+
+        // ======================================
+        // DOWNLOAD PDF
+        // ======================================
+
+        const safeCourseCode = String(courseCode).replace(
+            /[^a-z0-9_-]/gi,
+            "_"
+        );
+
+        const fileName =
+            `${safeCourseCode}_Attendance_Report.pdf`;
+
+        doc.save(fileName);
+
+    });
+
+}

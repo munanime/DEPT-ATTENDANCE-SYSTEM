@@ -2761,8 +2761,554 @@ router.get("/sessions/:id/attendance", lecturerOnly, async (req, res) => {
 
 
 
+// ======================================
+// GET LECTURER ATTENDANCE HISTORY
+// ======================================
+
+router.get("/attendance-history", lecturerOnly, async (req, res) => {
+
+    try {
+
+        const lecturerId = req.lecturer.id;
+
+        const { course_id, from_date, to_date } = req.query;
+
+        // Get all sessions belonging to this lecturer
+
+        let sessionsQuery = supabaseAdmin
+            .from("sessions")
+            .select("*")
+            .eq("lecturer_id", lecturerId)
+            .order("session_date", { ascending: false });
+
+        // Optional course filter
+
+        if (course_id) {
+
+            const { data: course, error: courseError } =
+                await supabaseAdmin
+                    .from("courses")
+                    .select("id")
+                    .eq("id", course_id)
+                    .eq("lecturer_id", lecturerId)
+                    .maybeSingle();
+
+            if (courseError) throw courseError;
+
+            if (!course) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Course not found or not assigned to this lecturer."
+                });
+            }
+
+            sessionsQuery = sessionsQuery.eq("course_id", course_id);
+        }
+
+        // Optional date filters
+
+        if (from_date) {
+            sessionsQuery = sessionsQuery.gte("session_date", from_date);
+        }
+
+        if (to_date) {
+            sessionsQuery = sessionsQuery.lte("session_date", to_date);
+        }
+
+        const { data: sessions, error: sessionsError } =
+            await sessionsQuery;
+
+        if (sessionsError) throw sessionsError;
+
+        const lecturerSessions = sessions || [];
+
+        // Return an empty history if no sessions exist
+
+        if (lecturerSessions.length === 0) {
+            return res.status(200).json({
+                success: true,
+                message: "No attendance history found.",
+                total_sessions: 0,
+                history: []
+            });
+        }
+
+        // Collect course IDs and session IDs
+
+        const courseIds = [
+            ...new Set(lecturerSessions.map(session => session.course_id))
+        ];
+
+        const sessionIds = lecturerSessions.map(session => session.id);
+
+        // Get course details
+
+        const { data: courses, error: coursesError } =
+            await supabaseAdmin
+                .from("courses")
+                .select("id, course_code, course_title")
+                .in("id", courseIds);
+
+        if (coursesError) throw coursesError;
+
+        // Get course enrollments
+
+        const { data: enrollments, error: enrollmentError } =
+            await supabaseAdmin
+                .from("course_enrollments")
+                .select("course_id, student_id")
+                .in("course_id", courseIds);
+
+        if (enrollmentError) throw enrollmentError;
+
+        // Get attendance records
+
+        const { data: attendanceRecords, error: attendanceError } =
+            await supabaseAdmin
+                .from("attendance")
+                .select("session_id, student_id, status")
+                .in("session_id", sessionIds);
+
+        if (attendanceError) throw attendanceError;
+
+        // Build attendance history
+
+        const history = lecturerSessions.map(session => {
+
+            const course = (courses || []).find(
+                item => item.id === session.course_id
+            );
+
+            const courseEnrollments = (enrollments || []).filter(
+                item => item.course_id === session.course_id
+            );
+
+            // Count unique enrolled students
+
+            const totalStudents = new Set(
+                courseEnrollments.map(item => item.student_id)
+            ).size;
+
+            // Get attendance records for this session
+
+            const records = (attendanceRecords || []).filter(
+                item => item.session_id === session.id
+            );
+
+            // Count unique students by attendance status
+
+            const present = new Set(
+                records
+                    .filter(item => item.status === "present")
+                    .map(item => item.student_id)
+            ).size;
+
+            const absent = new Set(
+                records
+                    .filter(item => item.status === "absent")
+                    .map(item => item.student_id)
+            ).size;
+
+            const late = new Set(
+                records
+                    .filter(item => item.status === "late")
+                    .map(item => item.student_id)
+            ).size;
+
+            // Attendance percentage is based on enrolled students
+
+            const attendancePercentage = totalStudents > 0
+                ? Number(
+                    (((present + late) / totalStudents) * 100).toFixed(2)
+                )
+                : 0;
+
+            return {
+
+                id: session.id,
+
+                course_id: session.course_id,
+
+                course_code: course?.course_code || "N/A",
+
+                course_title: course?.course_title || "Unknown Course",
+
+                session_date: session.session_date,
+
+                start_time: session.start_time,
+
+                end_time: session.end_time,
+
+                is_active: session.is_active,
+
+                is_ended: session.is_ended,
+
+                attendance_code: session.attendance_code,
+
+                statistics: {
+
+                    total_students: totalStudents,
+
+                    total_records: records.length,
+
+                    present: present,
+
+                    absent: absent,
+
+                    late: late,
+
+                    attendance_percentage: attendancePercentage
+
+                }
+
+            };
+
+        });
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Attendance history retrieved successfully.",
+
+            total_sessions: history.length,
+
+            history: history
+
+        });
+
+    } catch (error) {
+
+        console.error("Attendance history error:", error);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to retrieve attendance history.",
+
+            error: error.message
+
+        });
+
+    }
+
+});
+// ======================================
+// GENERATE STUDENT ATTENDANCE REPORT
+// ======================================
+
+router.get("/attendance-report", lecturerOnly, async (req, res) => {
+
+    try {
+
+        const lecturerId = req.lecturer.id;
+
+        const { course_id, from_date, to_date } = req.query;
 
 
+        // 1. CHECK THAT A COURSE WAS SELECTED
+
+        if (!course_id) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Please select a course."
+            });
+
+        }
+
+
+        // 2. VERIFY THAT THE COURSE BELONGS TO THIS LECTURER
+
+        const { data: course, error: courseError } =
+            await supabaseAdmin
+                .from("courses")
+                .select("id, course_code, course_title")
+                .eq("id", course_id)
+                .eq("lecturer_id", lecturerId)
+                .maybeSingle();
+
+
+        if (courseError) throw courseError;
+
+
+        if (!course) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Course not found or not assigned to you."
+            });
+
+        }
+
+
+        // 3. GET ALL STUDENTS ENROLLED IN THE COURSE
+
+        const { data: enrollments, error: enrollmentError } =
+            await supabaseAdmin
+                .from("course_enrollments")
+                .select("student_id")
+                .eq("course_id", course_id);
+
+
+        if (enrollmentError) throw enrollmentError;
+
+
+        const studentIds = [
+            ...new Set(
+                (enrollments || []).map(item => item.student_id)
+            )
+        ];
+
+
+        // 4. GET COMPLETED ATTENDANCE SESSIONS
+
+        let sessionsQuery = supabaseAdmin
+            .from("sessions")
+            .select("id, session_date, start_time, end_time")
+            .eq("course_id", course_id)
+            .eq("lecturer_id", lecturerId)
+            .eq("is_ended", true)
+            .order("session_date", { ascending: true });
+
+
+        // Optional starting date
+
+        if (from_date) {
+
+            sessionsQuery = sessionsQuery.gte(
+                "session_date",
+                from_date
+            );
+
+        }
+
+
+        // Optional ending date
+
+        if (to_date) {
+
+            sessionsQuery = sessionsQuery.lte(
+                "session_date",
+                to_date
+            );
+
+        }
+
+
+        const { data: sessions, error: sessionsError } =
+            await sessionsQuery;
+
+
+        if (sessionsError) throw sessionsError;
+
+
+        const completedSessions = sessions || [];
+
+        const sessionIds = completedSessions.map(
+            session => session.id
+        );
+
+
+        // 5. GET STUDENT PROFILES
+
+        let students = [];
+
+
+        if (studentIds.length > 0) {
+
+            const { data: profiles, error: profilesError } =
+                await supabaseAdmin
+                    .from("profiles")
+                    .select("id, full_name, email, matric_number")
+                    .in("id", studentIds)
+                    .order("full_name", { ascending: true });
+
+
+            if (profilesError) throw profilesError;
+
+            students = profiles || [];
+
+        }
+
+
+        // 6. GET ATTENDANCE RECORDS
+
+        let attendanceRecords = [];
+
+
+        if (sessionIds.length > 0 && studentIds.length > 0) {
+
+            const { data: records, error: attendanceError } =
+                await supabaseAdmin
+                    .from("attendance")
+                    .select("session_id, student_id, status")
+                    .in("session_id", sessionIds)
+                    .in("student_id", studentIds);
+
+
+            if (attendanceError) throw attendanceError;
+
+            attendanceRecords = records || [];
+
+        }
+
+
+        // 7. CALCULATE EACH STUDENT'S ATTENDANCE
+
+        const totalClasses = completedSessions.length;
+
+
+        const studentReports = students.map(student => {
+
+            const studentRecords = attendanceRecords.filter(
+                record => record.student_id === student.id
+            );
+
+
+            // Count sessions attended
+
+            const attendedSessions = new Set(
+
+                studentRecords
+                    .filter(record => {
+
+                        const status = String(
+                            record.status || ""
+                        ).toLowerCase();
+
+                        return status === "present" ||
+                               status === "late";
+
+                    })
+                    .map(record => record.session_id)
+
+            );
+
+
+            const present = new Set(
+
+                studentRecords
+                    .filter(record =>
+                        String(record.status || "").toLowerCase() === "present"
+                    )
+                    .map(record => record.session_id)
+
+            ).size;
+
+
+            const late = new Set(
+
+                studentRecords
+                    .filter(record =>
+                        String(record.status || "").toLowerCase() === "late"
+                    )
+                    .map(record => record.session_id)
+
+            ).size;
+
+
+            const attended = attendedSessions.size;
+
+
+            const missed = Math.max(
+                totalClasses - attended,
+                0
+            );
+
+
+            const attendancePercentage = totalClasses > 0
+                ? Number(
+                    ((attended / totalClasses) * 100).toFixed(2)
+                )
+                : 0;
+
+
+            return {
+
+                student_id: student.id,
+
+                full_name: student.full_name || "Unknown Student",
+
+                matric_number: student.matric_number || "N/A",
+
+                email: student.email || "N/A",
+
+                total_classes: totalClasses,
+
+                classes_attended: attended,
+
+                classes_missed: missed,
+
+                present: present,
+
+                late: late,
+
+                attendance_percentage: attendancePercentage
+
+            };
+
+        });
+
+
+        // 8. RETURN THE REPORT
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Attendance report generated successfully.",
+
+            course: {
+
+                id: course.id,
+
+                course_code: course.course_code,
+
+                course_title: course.course_title
+
+            },
+
+            report_period: {
+
+                from_date: from_date || null,
+
+                to_date: to_date || null
+
+            },
+
+            summary: {
+
+                total_students: studentReports.length,
+
+                total_classes: totalClasses
+
+            },
+
+            students: studentReports
+
+        });
+
+
+    } catch (error) {
+
+        console.error("Attendance report error:", error);
+
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to generate attendance report.",
+
+            error: error.message
+
+        });
+
+    }
+
+});
 // ======================================
 
 // EXPORT ROUTER
