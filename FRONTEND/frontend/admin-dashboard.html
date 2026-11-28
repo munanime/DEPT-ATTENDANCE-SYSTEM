@@ -9,6 +9,7 @@
 
     <!-- Admin Dashboard Stylesheet -->
     <link rel="stylesheet" href="css/admin-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
 </head>
 
 <body>
@@ -32,6 +33,10 @@
 
         <div class="top-actions">
 
+            <div id="notificationArea" class="notification-area">
+  <button class="notification-bell" type="button" aria-expanded="false" aria-label="Notifications">♢<span class="notification-count" hidden>0</span></button>
+  <section class="notification-panel"><div class="notification-panel-head"><strong>Notifications</strong><button class="notification-mark-all" type="button">Mark all as read</button></div><div class="notification-list"></div></section>
+</div>
             <span id="adminDisplayName">Administrator</span>
 
             <button
@@ -89,6 +94,7 @@
             <a class="refresh-button" href="course-management.html" style="text-decoration:none;">
     Manage courses
 </a>
+            <a class="refresh-button" href="semester-management.html" style="text-decoration:none;">Manage semesters</a>
 
         </section>
 
@@ -299,6 +305,7 @@
 
     <!-- Admin Dashboard JavaScript -->
 
+    <script src="js/notifications.js"></script>
     <script src="js/admin-dashboard.js"></script>
 
 </body>

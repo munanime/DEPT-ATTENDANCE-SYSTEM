@@ -583,6 +583,10 @@ router.post("/courses", adminOnly, async (req, res) => {
             }
         }
 
+        const { data: activeSemester, error: semesterError } = await supabaseAdmin
+            .from("semesters").select("id").eq("is_active", true).maybeSingle();
+        if (semesterError) throw semesterError;
+
         const { data: course, error } = await supabaseAdmin
             .from("courses")
             .insert([{
@@ -590,7 +594,8 @@ router.post("/courses", adminOnly, async (req, res) => {
                 course_title: courseTitle,
                 department_id: departmentId,
                 lecturer_id: lecturerId,
-                is_active: true
+                is_active: true,
+                semester_id: activeSemester?.id || null
             }])
             .select("id, course_code, course_title, department_id, lecturer_id, is_active, created_at")
             .single();
@@ -800,3 +805,61 @@ router.delete("/courses/:courseId", adminOnly, async (req, res) => {
 
 
 module.exports = router;
+
+// ======================================
+// SEMESTER MANAGEMENT
+// ======================================
+
+router.get("/semesters", adminOnly, async (req, res) => {
+    try {
+        const { data, error } = await supabaseAdmin.from("semesters")
+            .select("id, semester_name, academic_year, starts_on, ends_on, is_active, created_at")
+            .order("created_at", { ascending: false });
+        if (error) throw error;
+        return res.json({ success: true, semesters: data || [] });
+    } catch (error) {
+        console.error("Admin semesters list error:", error.message);
+        return res.status(500).json({ success: false, message: error.message || "Unable to load semesters." });
+    }
+});
+
+router.post("/semesters", adminOnly, async (req, res) => {
+    try {
+        const semester_name = String(req.body.semester_name || "").trim();
+        const academic_year = String(req.body.academic_year || "").trim();
+        const starts_on = req.body.starts_on || null;
+        const ends_on = req.body.ends_on || null;
+        if (!semester_name || !academic_year) return res.status(400).json({ success: false, message: "Semester name and academic year are required." });
+        if (starts_on && ends_on && starts_on > ends_on) return res.status(400).json({ success: false, message: "Start date cannot be after end date." });
+        const { data, error } = await supabaseAdmin.from("semesters").insert({
+            semester_name, academic_year, starts_on, ends_on, is_active: false
+        }).select().single();
+        if (error) {
+            if (error.code === "23505") return res.status(409).json({ success: false, message: "This semester name and academic year already exist." });
+            throw error;
+        }
+        return res.status(201).json({ success: true, semester: data, message: "Semester created. Activate it when ready." });
+    } catch (error) {
+        console.error("Admin semester create error:", error.message);
+        return res.status(500).json({ success: false, message: error.message || "Unable to create semester." });
+    }
+});
+
+router.patch("/semesters/:semesterId/activate", adminOnly, async (req, res) => {
+    try {
+        const { data: target, error: targetError } = await supabaseAdmin.from("semesters")
+            .select("id").eq("id", req.params.semesterId).maybeSingle();
+        if (targetError) throw targetError;
+        if (!target) return res.status(404).json({ success: false, message: "Semester not found." });
+        const { error: deactivateError } = await supabaseAdmin.from("semesters").update({ is_active: false }).eq("is_active", true);
+        if (deactivateError) throw deactivateError;
+        const { data, error } = await supabaseAdmin.from("semesters").update({ is_active: true })
+            .eq("id", req.params.semesterId)
+            .select("id, semester_name, academic_year, starts_on, ends_on, is_active").single();
+        if (error) throw error;
+        return res.json({ success: true, semester: data, message: "Active semester updated." });
+    } catch (error) {
+        console.error("Admin semester activation error:", error.message);
+        return res.status(500).json({ success: false, message: error.message || "Unable to activate semester." });
+    }
+});

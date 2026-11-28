@@ -186,6 +186,28 @@ async function loadLecturerDashboard() {
 
         }
 
+        // Load semesters for the attendance report filter.
+        const semesterSelect = document.getElementById("reportSemesterSelect");
+        if (semesterSelect) {
+            try {
+                const semesterResponse = await fetch(`${API_URL}/semesters`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const semesterData = await semesterResponse.json();
+                if (semesterResponse.ok && semesterData.success) {
+                    semesterSelect.innerHTML = '<option value="">All semesters</option>';
+                    (semesterData.semesters || []).forEach(semester => {
+                        const option = document.createElement("option");
+                        option.value = semester.id;
+                        option.textContent = `${semester.semester_name} (${semester.academic_year})${semester.is_active ? " — Active" : ""}`;
+                        semesterSelect.appendChild(option);
+                    });
+                }
+            } catch (semesterError) {
+                console.warn("Could not load semester filter:", semesterError.message);
+            }
+        }
+
         message.textContent = "";
 
     } catch (error) {
@@ -2153,6 +2175,8 @@ if (generateAttendanceReportButton) {
 
                 }
 
+                const semesterId = document.getElementById("reportSemesterSelect")?.value || "";
+                if (semesterId) params.append("semester_id", semesterId);
 
                 // REQUEST REPORT FROM BACKEND
 

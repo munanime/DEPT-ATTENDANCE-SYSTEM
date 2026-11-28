@@ -8,6 +8,7 @@
     <title>Lecturer Dashboard | CS Attendance</title>
 
     <link rel="stylesheet" href="css/lecturer-dashboard.css">
+    <link rel="stylesheet" href="css/notifications.css">
 </head>
 
 <body>
@@ -25,6 +26,10 @@
         </div>
 
         <div class="topbar-right">
+            <div id="notificationArea" class="notification-area">
+  <button class="notification-bell" type="button" aria-expanded="false" aria-label="Notifications">♢<span class="notification-count" hidden>0</span></button>
+  <section class="notification-panel"><div class="notification-panel-head"><strong>Notifications</strong><button class="notification-mark-all" type="button">Mark all as read</button></div><div class="notification-list"></div></section>
+</div>
             <span id="lecturerHeaderName">Lecturer</span>
             <button id="logoutButton">Logout</button>
         </div>
@@ -362,6 +367,11 @@
                     <select id="reportCourseSelect">
                         <option value="">Select a course</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportSemesterSelect">Semester</label>
+                    <select id="reportSemesterSelect"><option value="">All semesters</option></select>
                 </div>
 
                 <div class="form-group">
@@ -766,6 +776,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <!-- Lecturer Dashboard JavaScript -->
+<script src="js/notifications.js"></script>
 <script src="js/lecturer-dashboard.js"></script>
 
 </body>

@@ -8,6 +8,8 @@ const studentRoutes = require("./routes/student.routes");
 const courseRoutes = require("./routes/course.routes");
 const lecturerRoutes = require("./routes/lecturer.routes");
 const adminRoutes = require("./routes/admin.routes");
+const notificationRoutes = require("./routes/notification.routes");
+const semesterRoutes = require("./routes/semester.routes");
 
 const app = express();
 
@@ -42,6 +44,10 @@ app.use("/api/lecturer", lecturerRoutes);
 
 // Department Admin Routes
 app.use("/api/admin", adminRoutes);
+
+// In-app notifications
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/semesters", semesterRoutes);
 
 
 // Start Server

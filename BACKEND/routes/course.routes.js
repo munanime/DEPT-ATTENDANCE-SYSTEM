@@ -178,13 +178,21 @@ router.post("/", authenticate, async (req, res) => {
             });
         }
 
+        const { data: activeSemester, error: semesterError } = await req.supabase
+            .from("semesters")
+            .select("id")
+            .eq("is_active", true)
+            .maybeSingle();
+        if (semesterError) throw semesterError;
+
         const { data, error } = await req.supabase
             .from("courses")
             .insert([{
                 course_code,
                 course_title,
                 department_id,
-                lecturer_id: assignedLecturer
+                lecturer_id: assignedLecturer,
+                ...(activeSemester?.id ? { semester_id: activeSemester.id } : {})
             }])
             .select()
             .single();
@@ -351,7 +359,7 @@ router.post("/:courseId/enroll", authenticate, adminOnly, async (req, res) => {
 
         const { data: course, error: courseError } = await req.supabase
             .from("courses")
-            .select("id, is_active")
+            .select("id, is_active, semester_id")
             .eq("id", req.params.courseId)
             .maybeSingle();
 
@@ -367,7 +375,8 @@ router.post("/:courseId/enroll", authenticate, adminOnly, async (req, res) => {
             .from("course_enrollments")
             .insert([{
                 student_id,
-                course_id: req.params.courseId
+                course_id: req.params.courseId,
+                semester_id: course.semester_id || null
             }])
             .select()
             .single();

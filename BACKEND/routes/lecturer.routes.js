@@ -1780,7 +1780,7 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
 
                 .from("courses")
 
-                .select("id, course_code, course_title, department_id")
+                .select("id, course_code, course_title, department_id, semester_id")
 
                 .eq("id", course_id)
 
@@ -1874,6 +1874,7 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
                 .insert({
 
                     course_id: course.id,
+                    semester_id: course.semester_id || null,
 
                     lecturer_id: req.lecturer.id,
 
@@ -3114,7 +3115,7 @@ router.get("/attendance-report", lecturerOnly, async (req, res) => {
 
         const lecturerId = req.lecturer.id;
 
-        const { course_id, from_date, to_date } = req.query;
+        const { course_id, from_date, to_date, semester_id } = req.query;
 
 
         // 1. CHECK THAT A COURSE WAS SELECTED
@@ -3182,6 +3183,11 @@ router.get("/attendance-report", lecturerOnly, async (req, res) => {
             .eq("is_ended", true)
             .order("session_date", { ascending: true });
 
+
+        // Optional semester filter
+        if (semester_id) {
+            sessionsQuery = sessionsQuery.eq("semester_id", semester_id);
+        }
 
         // Optional starting date
 

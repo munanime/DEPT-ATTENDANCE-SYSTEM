@@ -8,6 +8,7 @@
     <title>Student Dashboard | CS Attendance</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/notifications.css">
 </head>
 
 <body class="dashboard-body">
@@ -22,6 +23,11 @@
                 <p>University of Nigeria, Nsukka</p>
             </div>
         </div>
+
+<div id="notificationArea" class="notification-area">
+  <button class="notification-bell" type="button" aria-expanded="false" aria-label="Notifications">♢<span class="notification-count" hidden>0</span></button>
+  <section class="notification-panel"><div class="notification-panel-head"><strong>Notifications</strong><button class="notification-mark-all" type="button">Mark all as read</button></div><div class="notification-list"></div></section>
+</div>
 
         <button id="logoutButton" class="logout-button">
             Logout
@@ -292,6 +298,7 @@
     <script src="https://unpkg.com/html5-qrcode"></script>
 
     <!-- Student Dashboard JavaScript -->
+    <script src="js/notifications.js"></script>
     <script src="js/dashboard.js"></script>
 
 </body>

@@ -1041,7 +1041,7 @@ router.post("/register-course/:courseId", authenticateStudent, async (req, res) 
         if (!student.department_id) return res.status(400).json({ success: false, message: "Your profile has no department assigned. Contact your administrator." });
 
         const { data: course, error: courseError } = await supabaseAdmin
-            .from("courses").select("id, course_code, department_id, is_active").eq("id", courseId).maybeSingle();
+            .from("courses").select("id, course_code, department_id, is_active, semester_id").eq("id", courseId).maybeSingle();
         if (courseError) throw courseError;
         if (!course) return res.status(404).json({ success: false, message: "Course not found." });
         if (course.is_active === false) return res.status(409).json({ success: false, message: "This course is inactive and cannot accept registrations." });
@@ -1053,7 +1053,7 @@ router.post("/register-course/:courseId", authenticateStudent, async (req, res) 
         if (existing) return res.status(409).json({ success: false, message: "You are already registered for this course." });
 
         const { data: enrollment, error: insertError } = await supabaseAdmin
-            .from("course_enrollments").insert({ student_id: req.studentId, course_id: courseId })
+            .from("course_enrollments").insert({ student_id: req.studentId, course_id: courseId, semester_id: course.semester_id || null })
             .select("id, student_id, course_id, created_at").single();
         if (insertError) {
             if (insertError.code === "23505") return res.status(409).json({ success: false, message: "You are already registered for this course." });
