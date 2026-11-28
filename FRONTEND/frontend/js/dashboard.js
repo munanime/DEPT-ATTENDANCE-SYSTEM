@@ -208,6 +208,116 @@ async function loadStudentDashboard() {
 }
 
 
+
+// ======================================
+// STUDENT COURSE REGISTRATION
+// ======================================
+
+function showCourseRegistrationMessage(message, isError = false) {
+    const element = document.getElementById("courseRegistrationMessage");
+    if (!element) return;
+    element.textContent = message || "";
+    element.className = `course-registration-message ${isError ? "error" : "success"}`;
+}
+
+function createCourseCard(course, registered) {
+    const card = document.createElement("article");
+    card.className = "student-course-card";
+
+    const title = document.createElement("h4");
+    title.textContent = `${course.course_code || "Course"} — ${course.course_title || ""}`;
+
+    const department = document.createElement("p");
+    department.textContent = "Department course";
+
+    const status = document.createElement("span");
+    status.className = registered ? "course-registration-badge registered" : "course-registration-badge available";
+    status.textContent = registered ? "Registered" : "Available";
+
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = registered ? "course-drop-button" : "course-register-button";
+    action.textContent = registered ? "Drop course" : "Register";
+    action.dataset.courseId = course.id;
+    action.dataset.action = registered ? "drop" : "register";
+
+    card.append(title, department, status, action);
+    return card;
+}
+
+async function loadStudentCourses() {
+    const availableContainer = document.getElementById("availableCourses");
+    const registeredContainer = document.getElementById("myRegisteredCourses");
+    if (!availableContainer || !registeredContainer) return;
+
+    availableContainer.innerHTML = "<p>Loading available courses...</p>";
+    registeredContainer.innerHTML = "<p>Loading your registered courses...</p>";
+
+    try {
+        const data = await apiRequest("/available-courses");
+        const courses = data.courses || [];
+        const registered = courses.filter(course => course.is_enrolled);
+        const available = courses.filter(course => !course.is_enrolled);
+
+        registeredContainer.innerHTML = "";
+        availableContainer.innerHTML = "";
+
+        if (!registered.length) {
+            registeredContainer.innerHTML = "<p>You have not registered for any courses yet.</p>";
+        } else {
+            registered.forEach(course => registeredContainer.appendChild(createCourseCard(course, true)));
+        }
+
+        if (!available.length) {
+            availableContainer.innerHTML = "<p>No additional active courses are currently available.</p>";
+        } else {
+            available.forEach(course => availableContainer.appendChild(createCourseCard(course, false)));
+        }
+    } catch (error) {
+        console.error("Student Course Registration Load Error:", error);
+        registeredContainer.innerHTML = "<p>Unable to load your registered courses.</p>";
+        availableContainer.innerHTML = "<p>Unable to load available courses. Please refresh.</p>";
+        showCourseRegistrationMessage(error.message, true);
+    }
+}
+
+document.addEventListener("click", async function(event) {
+    const button = event.target.closest("button[data-action][data-course-id]");
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const courseId = button.dataset.courseId;
+    if (!courseId || !["register", "drop"].includes(action)) return;
+
+    if (action === "drop" && !window.confirm(
+        "Are you sure you want to drop this course? You cannot drop it after attendance has been recorded."
+    )) return;
+
+    button.disabled = true;
+    showCourseRegistrationMessage(action === "register" ? "Registering for course..." : "Removing course registration...");
+
+    try {
+        const endpoint = action === "register"
+            ? `/register-course/${encodeURIComponent(courseId)}`
+            : `/drop-course/${encodeURIComponent(courseId)}`;
+
+        const result = await apiRequest(endpoint, { method: action === "register" ? "POST" : "DELETE" });
+        showCourseRegistrationMessage(result.message || "Course registration updated successfully.");
+        await loadStudentCourses();
+        await loadStudentDashboard();
+        await loadAvailableSessions();
+    } catch (error) {
+        console.error("Course Registration Action Error:", error);
+        showCourseRegistrationMessage(error.message, true);
+        button.disabled = false;
+    }
+});
+
+const refreshCoursesButton = document.getElementById("refreshCoursesButton");
+if (refreshCoursesButton) {
+    refreshCoursesButton.addEventListener("click", loadStudentCourses);
+}
+
 // ======================================
 // DISPLAY ATTENDANCE HISTORY
 // ======================================
@@ -438,6 +548,75 @@ async function loadAvailableSessions() {
 
 
 // ======================================
+// GET STUDENT GPS LOCATION
+// ======================================
+
+function getStudentGPSLocation() {
+
+    return new Promise((resolve, reject) => {
+
+        if (!navigator.geolocation) {
+            reject(new Error("Your browser does not support GPS location. Please use a modern browser."));
+            return;
+        }
+
+        // Browser geolocation requires HTTPS, except on localhost.
+        if (!window.isSecureContext) {
+            reject(new Error("GPS requires a secure connection (HTTPS) or localhost. Open the website using its secure URL."));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const { latitude, longitude, accuracy } = position.coords;
+
+                if (
+                    !Number.isFinite(latitude) ||
+                    !Number.isFinite(longitude) ||
+                    !Number.isFinite(accuracy) ||
+                    latitude < -90 || latitude > 90 ||
+                    longitude < -180 || longitude > 180 ||
+                    accuracy <= 0
+                ) {
+                    reject(new Error("Your device returned invalid GPS information. Please try again."));
+                    return;
+                }
+
+                if (accuracy > 50) {
+                    reject(new Error(
+                        `Your GPS accuracy is approximately ${Math.round(accuracy)}m. A maximum of 50m is required. Move to an open area, enable device location services, and try again.`
+                    ));
+                    return;
+                }
+
+                resolve({ latitude, longitude, accuracy });
+            },
+            error => {
+                let message = "Unable to retrieve your GPS location. Please try again.";
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message = "Location permission was denied. Allow location access for this website in your browser settings, then try again.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message = "Your current location is unavailable. Turn on device location services and try again.";
+                } else if (error.code === error.TIMEOUT) {
+                    message = "GPS location request timed out. Move to an area with a clearer GPS signal and try again.";
+                }
+
+                reject(new Error(message));
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 0
+            }
+        );
+
+    });
+
+}
+
+
+// ======================================
 // MARK ATTENDANCE
 // ======================================
 
@@ -495,13 +674,22 @@ if (attendanceForm) {
 
             submitButton.disabled = true;
 
-            submitButton.textContent = "Submitting...";
+            submitButton.textContent = "Getting GPS location...";
 
-            message.textContent = "";
+            message.textContent = "Please allow location access. We are checking your current position.";
 
+            message.style.color = "#475569";
 
-            // SEND ATTENDANCE REQUEST
+            // COLLECT A FRESH, HIGH-ACCURACY GPS READING
+            const gps = await getStudentGPSLocation();
 
+            message.textContent =
+                `GPS acquired (accuracy: ${Math.round(gps.accuracy)}m). Verifying your distance from the lecture venue...`;
+
+            submitButton.textContent = "Verifying location...";
+
+            // SEND ATTENDANCE REQUEST WITH GPS COORDINATES.
+            // The backend independently validates accuracy and venue distance.
             const data = await apiRequest("/mark-attendance", {
 
                 method: "POST",
@@ -510,7 +698,13 @@ if (attendanceForm) {
 
                     session_id: sessionId,
 
-                    attendance_code: attendanceCode
+                    attendance_code: attendanceCode,
+
+                    latitude: gps.latitude,
+
+                    longitude: gps.longitude,
+
+                    accuracy: gps.accuracy
 
                 })
 
@@ -557,6 +751,237 @@ if (attendanceForm) {
 
 
 // ======================================
+// STUDENT QR CODE ATTENDANCE SCANNER
+// ======================================
+
+const startQrScannerButton =
+    document.getElementById("startQrScannerButton");
+
+const stopQrScannerButton =
+    document.getElementById("stopQrScannerButton");
+
+const qrScannerContainer =
+    document.getElementById("qrScannerContainer");
+
+const qrScannerMessage =
+    document.getElementById("qrScannerMessage");
+
+let qrScanner = null;
+let qrScanInProgress = false;
+
+
+// ======================================
+// START QR SCANNER
+// ======================================
+
+if (startQrScannerButton) {
+
+    startQrScannerButton.addEventListener("click", async function() {
+
+        try {
+
+            if (!window.Html5Qrcode) {
+                throw new Error("QR scanner library failed to load. Refresh the page.");
+            }
+
+            qrScannerMessage.textContent =
+                "Starting camera...";
+
+            qrScannerMessage.style.color = "#475569";
+
+            qrScannerContainer.style.display = "block";
+
+            startQrScannerButton.style.display = "none";
+
+            stopQrScannerButton.style.display = "inline-block";
+
+            qrScanner = new Html5Qrcode("qrScannerContainer");
+
+            await qrScanner.start(
+                { facingMode: "environment" },
+
+                {
+                    fps: 10,
+                    qrbox: {
+                        width: 250,
+                        height: 250
+                    }
+                },
+
+                async function(decodedText) {
+
+                    if (qrScanInProgress) return;
+
+                    qrScanInProgress = true;
+
+                    try {
+
+                        await stopQrScanner();
+
+                        qrScannerMessage.textContent =
+                            "QR code detected! Verifying attendance...";
+
+                        qrScannerMessage.style.color = "#475569";
+
+                        let qrData;
+
+                        try {
+                            qrData = JSON.parse(decodedText);
+                        } catch (error) {
+                            throw new Error(
+                                "Invalid attendance QR code. Please scan your lecturer's QR code."
+                            );
+                        }
+
+                        if (!qrData.session_id || !qrData.qr_token) {
+                            throw new Error(
+                                "The QR code does not contain valid attendance information."
+                            );
+                        }
+
+                        qrScannerMessage.textContent =
+                            "Getting your GPS location...";
+
+                        const gps = await getStudentGPSLocation();
+
+                        qrScannerMessage.textContent =
+                            "Verifying your attendance...";
+
+                        const data = await apiRequest(
+                            "/mark-attendance",
+                            {
+                                method: "POST",
+                                body: JSON.stringify({
+                                    session_id: qrData.session_id,
+                                    qr_token: qrData.qr_token,
+                                    latitude: gps.latitude,
+                                    longitude: gps.longitude,
+                                    accuracy: gps.accuracy
+                                })
+                            }
+                        );
+
+                        qrScannerMessage.textContent =
+                            data.message ||
+                            "Attendance marked successfully!";
+
+                        qrScannerMessage.style.color = "green";
+
+                        await loadStudentDashboard();
+                        await loadAvailableSessions();
+
+                    } catch (error) {
+
+                        console.error(
+                            "QR Attendance Error:",
+                            error
+                        );
+
+                        qrScannerMessage.textContent =
+                            error.message;
+
+                        qrScannerMessage.style.color = "red";
+
+                    } finally {
+                        qrScanInProgress = false;
+                    }
+
+                },
+
+                function(errorMessage) {
+                    // Ignore normal scanning errors.
+                }
+            );
+
+            qrScannerMessage.textContent =
+                "Camera active. Point it at your lecturer's QR code.";
+
+            qrScannerMessage.style.color = "green";
+
+        } catch (error) {
+
+            console.error("QR Scanner Error:", error);
+
+            qrScannerMessage.textContent =
+                error.message;
+
+            qrScannerMessage.style.color = "red";
+
+            await stopQrScanner();
+
+        }
+
+    });
+
+}
+
+
+// ======================================
+// STOP QR SCANNER
+// ======================================
+
+async function stopQrScanner() {
+
+    try {
+
+        if (qrScanner) {
+
+            if (qrScanner.isScanning) {
+                await qrScanner.stop();
+            }
+
+            await qrScanner.clear();
+            qrScanner = null;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to stop QR scanner:",
+            error
+        );
+
+    }
+
+    if (qrScannerContainer) {
+        qrScannerContainer.style.display = "none";
+    }
+
+    if (startQrScannerButton) {
+        startQrScannerButton.style.display = "inline-block";
+    }
+
+    if (stopQrScannerButton) {
+        stopQrScannerButton.style.display = "none";
+    }
+
+}
+
+
+// ======================================
+// STOP SCANNER BUTTON
+// ======================================
+
+if (stopQrScannerButton) {
+
+    stopQrScannerButton.addEventListener("click", async function() {
+
+        await stopQrScanner();
+
+        if (qrScannerMessage) {
+            qrScannerMessage.textContent =
+                "QR scanner stopped.";
+
+            qrScannerMessage.style.color = "#475569";
+        }
+
+    });
+
+}
+
+
+// ======================================
 // LOGOUT
 // ======================================
 
@@ -585,3 +1010,5 @@ if (logoutButton) {
 loadStudentDashboard();
 
 loadAvailableSessions();
+
+loadStudentCourses();

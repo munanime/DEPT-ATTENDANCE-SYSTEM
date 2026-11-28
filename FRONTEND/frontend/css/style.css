@@ -1100,3 +1100,35 @@ th {
     }
 
 }
+
+/* ======================================
+   STUDENT COURSE REGISTRATION
+====================================== */
+.course-registration-section {
+    background: #fff; padding: 25px; border-radius: 12px;
+    margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+.course-registration-heading {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 15px; margin-bottom: 18px;
+}
+.course-registration-heading h2 { font-size: 20px; margin-bottom: 5px; }
+.course-registration-heading p { color: #64748b; font-size: 14px; }
+.course-refresh-button, .course-register-button, .course-drop-button {
+    border: 0; border-radius: 7px; padding: 10px 15px; cursor: pointer; font-weight: 600;
+}
+.course-refresh-button, .course-register-button { background: #123b2a; color: #fff; }
+.course-drop-button { background: #fee2e2; color: #b91c1c; }
+.course-register-button:disabled, .course-drop-button:disabled { opacity: .6; cursor: not-allowed; }
+.course-subheading { font-size: 16px; margin: 22px 0 12px; }
+.student-course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.student-course-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 17px; background: #f8fafc; }
+.student-course-card h4 { font-size: 15px; margin-bottom: 7px; }
+.student-course-card p { color: #64748b; font-size: 12px; margin-bottom: 12px; }
+.course-registration-badge { display: inline-block; border-radius: 20px; padding: 4px 9px; font-size: 11px; font-weight: 700; margin-bottom: 13px; }
+.course-registration-badge.registered { color: #166534; background: #dcfce7; }
+.course-registration-badge.available { color: #1d4ed8; background: #dbeafe; }
+.course-registration-message { min-height: 20px; font-size: 13px; margin: 8px 0; }
+.course-registration-message.success { color: #166534; }
+.course-registration-message.error { color: #b91c1c; }
+@media (max-width: 600px) { .course-registration-heading { align-items: flex-start; flex-direction: column; } }

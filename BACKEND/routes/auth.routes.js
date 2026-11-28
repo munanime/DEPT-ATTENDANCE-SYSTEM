@@ -105,6 +105,15 @@ router.post("/login", async (req, res) => {
             });
         }
 
+        // Prevent deactivated students from starting a new session.
+        if (["student", "lecturer"].includes(profile.role) && profile.is_active === false) {
+            await supabase.auth.signOut();
+            return res.status(403).json({
+                success: false,
+                message: "Your account is currently deactivated. Please contact your department administrator."
+            });
+        }
+
         // Successful login response
         return res.status(200).json({
             success: true,

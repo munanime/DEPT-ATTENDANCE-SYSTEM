@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management | CS Attendance</title>
+    <link rel="stylesheet" href="css/student-management.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="admin-dashboard.html"><span class="brand-mark">CS</span><span><strong>CS Attendance</strong><small>Student Management</small></span></a>
+        <div class="top-actions"><a href="admin-dashboard.html" class="back-link">Dashboard</a><span id="adminDisplayName">Administrator</span><button id="logoutButton" class="logout-button" type="button">Log out</button></div>
+    </header>
+
+    <main class="page-wrap">
+        <section class="page-heading">
+            <div><span class="eyebrow">ADMINISTRATOR PORTAL</span><h1>Student management</h1><p>Register, search, update and deactivate student accounts.</p></div>
+            <button id="showRegisterButton" class="primary-button" type="button">+ Register student</button>
+        </section>
+
+        <div id="pageMessage" class="message" role="status">Loading students…</div>
+
+        <section class="toolbar panel">
+            <input id="searchInput" type="search" placeholder="Search name, email or matric number" aria-label="Search students">
+            <select id="departmentFilter" aria-label="Filter by department"><option value="">All departments</option></select>
+            <select id="statusFilter" aria-label="Filter by account status"><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Deactivated</option></select>
+            <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Student</th><th>Matric number</th><th>Email</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="studentsTable"><tr><td colspan="6">Loading students…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+        <footer>CS Attendance Management System · Student Management</footer>
+    </main>
+
+    <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-heading"><div><span class="eyebrow">STUDENT ACCOUNT</span><h2 id="modalTitle">Register student</h2></div><button id="closeModalButton" class="icon-button" type="button" aria-label="Close">×</button></div>
+            <form id="studentForm">
+                <input id="studentId" type="hidden">
+                <label>Full name<input id="fullName" type="text" required maxlength="120"></label>
+                <label>Email address<input id="email" type="email" required></label>
+                <label>Matric number<input id="matricNumber" type="text" required maxlength="60"></label>
+                <label>Department<select id="departmentId" required><option value="">Select department</option></select></label>
+                <label id="passwordField">Temporary password<input id="password" type="password" minlength="8" autocomplete="new-password"><small>At least 8 characters. Give this password securely to the student.</small></label>
+                <div class="form-actions"><button id="cancelButton" class="secondary-button" type="button">Cancel</button><button id="saveButton" class="primary-button" type="submit">Register student</button></div>
+            </form>
+        </div>
+    </div>
+    <script src="js/student-management.js"></script>
+</body>
+</html>

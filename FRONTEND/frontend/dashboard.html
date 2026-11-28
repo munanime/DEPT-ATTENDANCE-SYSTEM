@@ -110,6 +110,30 @@
         </section>
 
 
+
+        <!-- STUDENT COURSE REGISTRATION -->
+        <section class="course-registration-section">
+            <div class="course-registration-heading">
+                <div>
+                    <h2>Course Registration</h2>
+                    <p>Register for active courses in your department and manage your registrations.</p>
+                </div>
+                <button type="button" id="refreshCoursesButton" class="course-refresh-button">Refresh courses</button>
+            </div>
+
+            <p id="courseRegistrationMessage" class="course-registration-message" role="status"></p>
+
+            <h3 class="course-subheading">My Registered Courses</h3>
+            <div id="myRegisteredCourses" class="student-course-grid">
+                <p>Loading your registered courses...</p>
+            </div>
+
+            <h3 class="course-subheading">Available Courses</h3>
+            <div id="availableCourses" class="student-course-grid">
+                <p>Loading available courses...</p>
+            </div>
+        </section>
+
         <!-- AVAILABLE ATTENDANCE SESSIONS -->
 
         <section class="mark-attendance-section">
@@ -126,6 +150,49 @@
                 <p>Loading available sessions...</p>
 
             </div>
+
+
+            <!-- ====================================== -->
+            <!-- QR CODE ATTENDANCE SCANNER -->
+            <!-- ====================================== -->
+
+            <section class="section-card">
+
+                <h2>Scan Attendance QR Code</h2>
+
+                <p>
+                    Scan the QR code displayed by your lecturer
+                    to mark your attendance.
+                </p>
+
+                <button
+                    type="button"
+                    id="startQrScannerButton"
+                >
+                    Start QR Scanner
+                </button>
+
+                <button
+                    type="button"
+                    id="stopQrScannerButton"
+                    style="display: none;"
+                >
+                    Stop Scanner
+                </button>
+
+                <div
+                    id="qrScannerContainer"
+                    style="
+                        width: 100%;
+                        max-width: 400px;
+                        margin: 20px auto;
+                        display: none;
+                    "
+                ></div>
+
+                <p id="qrScannerMessage"></p>
+
+            </section>
 
 
             <!-- MARK ATTENDANCE FORM -->
@@ -221,6 +288,10 @@
     </main>
 
 
+    <!-- QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <!-- Student Dashboard JavaScript -->
     <script src="js/dashboard.js"></script>
 
 </body>

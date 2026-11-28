@@ -291,16 +291,24 @@ router.delete("/:courseId", authenticate, async (req, res) => {
             });
         }
 
-        const { error } = await req.supabase
+        const { data: course, error } = await req.supabase
             .from("courses")
-            .delete()
-            .eq("id", req.params.courseId);
+            .update({ is_active: false })
+            .eq("id", req.params.courseId)
+            .select("id, course_code, is_active")
+            .maybeSingle();
 
         if (error) throw error;
+        if (!course) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found."
+            });
+        }
 
         res.json({
             success: true,
-            message: "Course deleted successfully."
+            message: "Course deactivated. Enrolments and attendance history have been preserved."
         });
 
     } catch (error) {
@@ -338,6 +346,20 @@ router.post("/:courseId/enroll", authenticate, adminOnly, async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Student not found."
+            });
+        }
+
+        const { data: course, error: courseError } = await req.supabase
+            .from("courses")
+            .select("id, is_active")
+            .eq("id", req.params.courseId)
+            .maybeSingle();
+
+        if (courseError) throw courseError;
+        if (!course || course.is_active === false) {
+            return res.status(400).json({
+                success: false,
+                message: "This course is not active and cannot accept new enrolments."
             });
         }
 

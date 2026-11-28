@@ -740,3 +740,86 @@ th {
         width: 100%;
     }
 }
+
+/* ======================================
+   REGISTERED LECTURE VENUE DROPDOWN
+====================================== */
+
+#venueSelect {
+    width: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+#venueSelect:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.venue-info {
+    display: block;
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ======================================
+   LECTURER COURSE ENROLMENT ROSTER
+====================================== */
+
+.roster-view-button,
+.roster-export-actions button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    background: #123b2a;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.roster-view-button:hover,
+.roster-export-actions button:hover {
+    background: #15803d;
+}
+
+.roster-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0;
+}
+
+.roster-toolbar .form-group {
+    flex: 1;
+    min-width: 220px;
+}
+
+.roster-toolbar input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.roster-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#courseRosterTable {
+    min-width: 700px;
+}
+
+@media (max-width: 600px) {
+    .roster-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .roster-export-actions button {
+        flex: 1;
+    }
+}

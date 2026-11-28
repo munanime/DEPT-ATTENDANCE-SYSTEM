@@ -13,6 +13,8 @@ const storedUser = sessionStorage.getItem("attendanceUser");
 let user;
 let courseMap = new Map();
 let selectedAttendanceSessionId = null;
+let lecturerCourseRoster = [];
+let activeRosterCourse = null;
 
 
 // ======================================
@@ -269,7 +271,15 @@ function displayCourses(courses) {
         sessions.textContent =
             `Attendance Sessions: ${course.total_sessions || 0}`;
 
-        card.append(title, code, students, sessions);
+        const viewStudentsButton = document.createElement("button");
+        viewStudentsButton.type = "button";
+        viewStudentsButton.className = "roster-view-button";
+        viewStudentsButton.textContent = "View Enrolled Students";
+        viewStudentsButton.addEventListener("click", () => {
+            openCourseRoster(course.id || course.course_id);
+        });
+
+        card.append(title, code, students, sessions, viewStudentsButton);
 
         container.appendChild(card);
 
@@ -277,6 +287,162 @@ function displayCourses(courses) {
 
 }
 
+
+
+// ======================================
+// LECTURER COURSE ENROLMENT ROSTER
+// ======================================
+
+async function openCourseRoster(courseId) {
+    const section = document.getElementById("courseRosterSection");
+    const message = document.getElementById("courseRosterMessage");
+    const tbody = document.getElementById("courseRosterTableBody");
+
+    section.style.display = "block";
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    message.textContent = "Loading enrolled students...";
+    tbody.innerHTML = '<tr><td colspan="4">Loading students...</td></tr>';
+
+    try {
+        const result = await apiRequest("/lecturer/courses");
+        const courses = result.courses || [];
+        const course = courses.find(item => String(item.id) === String(courseId));
+
+        if (!course) {
+            throw new Error("Course not found or no longer assigned to your account.");
+        }
+
+        activeRosterCourse = course;
+        lecturerCourseRoster = Array.isArray(course.students) ? course.students : [];
+
+        document.getElementById("courseRosterTitle").textContent =
+            `${course.course_code || "Course"} - ${course.course_title || course.title || "Enrolled Students"}`;
+
+        document.getElementById("courseRosterSummary").textContent =
+            `${lecturerCourseRoster.length} student(s) registered for this course.`;
+
+        document.getElementById("courseRosterSearch").value = "";
+        renderCourseRoster(lecturerCourseRoster);
+        message.textContent = lecturerCourseRoster.length
+            ? "Enrolment list loaded successfully."
+            : "No students are currently registered for this course.";
+    } catch (error) {
+        console.error("Course enrolment roster error:", error);
+        message.textContent = error.message || "Unable to load enrolled students.";
+        tbody.innerHTML = `<tr><td colspan="4">${escapeRosterText(message.textContent)}</td></tr>`;
+    }
+}
+
+function escapeRosterText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function renderCourseRoster(students) {
+    const tbody = document.getElementById("courseRosterTableBody");
+    tbody.innerHTML = "";
+
+    if (!students.length) {
+        tbody.innerHTML = '<tr><td colspan="4">No students match your search.</td></tr>';
+        return;
+    }
+
+    students.forEach((student, index) => {
+        const row = document.createElement("tr");
+        [index + 1, student.full_name || "Unknown Student",
+            student.matric_number || "N/A", student.email || "N/A"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+    });
+}
+
+const courseRosterSearch = document.getElementById("courseRosterSearch");
+if (courseRosterSearch) {
+    courseRosterSearch.addEventListener("input", function () {
+        const query = this.value.trim().toLowerCase();
+        const filtered = lecturerCourseRoster.filter(student =>
+            [student.full_name, student.matric_number, student.email]
+                .some(value => String(value || "").toLowerCase().includes(query))
+        );
+        renderCourseRoster(filtered);
+    });
+}
+
+const closeCourseRosterButton = document.getElementById("closeCourseRoster");
+if (closeCourseRosterButton) {
+    closeCourseRosterButton.addEventListener("click", () => {
+        document.getElementById("courseRosterSection").style.display = "none";
+    });
+}
+
+const exportRosterExcelButton = document.getElementById("exportRosterExcel");
+if (exportRosterExcelButton) {
+    exportRosterExcelButton.addEventListener("click", () => {
+        if (!activeRosterCourse) {
+            alert("Open a course enrolment list first.");
+            return;
+        }
+        if (!window.XLSX) {
+            alert("Excel export library could not load. Check your internet connection and refresh.");
+            return;
+        }
+
+        const rows = lecturerCourseRoster.map((student, index) => ({
+            "S/N": index + 1,
+            "Student Name": student.full_name || "Unknown Student",
+            "Matric Number": student.matric_number || "N/A",
+            "Email Address": student.email || "N/A"
+        }));
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        worksheet["!cols"] = [{ wch: 8 }, { wch: 30 }, { wch: 22 }, { wch: 32 }];
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Enrolled Students");
+        const code = String(activeRosterCourse.course_code || "Course").replace(/[^a-z0-9_-]/gi, "_");
+        XLSX.writeFile(workbook, `${code}_Enrolled_Students.xlsx`);
+    });
+}
+
+const exportRosterPDFButton = document.getElementById("exportRosterPDF");
+if (exportRosterPDFButton) {
+    exportRosterPDFButton.addEventListener("click", () => {
+        if (!activeRosterCourse) {
+            alert("Open a course enrolment list first.");
+            return;
+        }
+        if (!window.jspdf?.jsPDF) {
+            alert("PDF export library could not load. Check your internet connection and refresh.");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const courseName = `${activeRosterCourse.course_code || "Course"} - ${activeRosterCourse.course_title || activeRosterCourse.title || ""}`;
+        doc.setFontSize(16);
+        doc.text("COURSE ENROLMENT LIST", 14, 18);
+        doc.setFontSize(10);
+        doc.text(courseName, 14, 27);
+        doc.text(`Total enrolled students: ${lecturerCourseRoster.length}`, 14, 34);
+        doc.autoTable({
+            startY: 42,
+            head: [["S/N", "Student Name", "Matric Number", "Email Address"]],
+            body: lecturerCourseRoster.map((student, index) => [
+                index + 1,
+                student.full_name || "Unknown Student",
+                student.matric_number || "N/A",
+                student.email || "N/A"
+            ]),
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [30, 64, 175] }
+        });
+        const code = String(activeRosterCourse.course_code || "Course").replace(/[^a-z0-9_-]/gi, "_");
+        doc.save(`${code}_Enrolled_Students.pdf`);
+    });
+}
 
 // ======================================
 // GET COURSE INFORMATION
@@ -586,7 +752,9 @@ async function loadAttendanceSessions() {
 // LOAD STUDENT ATTENDANCE RECORDS
 // ======================================
 
-async function loadSessionAttendance(sessionId) {
+async function loadSessionAttendance(sessionId, options = {}) {
+
+    const silentRefresh = options.silent === true;
 
     const message = document.getElementById("attendanceRecordsMessage");
 
@@ -600,11 +768,11 @@ async function loadSessionAttendance(sessionId) {
 
         selectedAttendanceSessionId = sessionId;
 
-        message.textContent = "Loading attendance records...";
-
-        content.style.display = "none";
-
-        refreshButton.style.display = "none";
+        if (!silentRefresh) {
+            message.textContent = "Loading attendance records...";
+            content.style.display = "none";
+            refreshButton.style.display = "none";
+        }
 
         const result = await apiRequest(
             `/lecturer/sessions/${encodeURIComponent(sessionId)}/attendance`
@@ -773,20 +941,27 @@ async function loadSessionAttendance(sessionId) {
 
         refreshButton.style.display = "inline-block";
 
-        message.textContent = "Attendance records loaded successfully.";
+        message.textContent = silentRefresh
+            ? `Live updates enabled · Last checked ${new Date().toLocaleTimeString("en-NG")}`
+            : "Attendance records loaded successfully.";
 
-        document.getElementById("attendanceRecordsSection").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        if (!silentRefresh) {
+            document.getElementById("attendanceRecordsSection").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
 
     } catch (error) {
 
         console.error("Attendance records error:", error);
 
-        message.textContent = error.message;
-
-        content.style.display = "none";
+        if (!silentRefresh) {
+            message.textContent = error.message;
+            content.style.display = "none";
+        } else {
+            console.warn("Live attendance refresh failed:", error);
+        }
 
     }
 
@@ -828,6 +1003,27 @@ if (refreshAttendanceRecordsButton) {
 
 
 // ======================================
+// LIVE ATTENDANCE MONITORING
+// Polls the protected lecturer endpoint every 5 seconds while viewing records.
+// ======================================
+
+setInterval(() => {
+    const recordsSection = document.getElementById("attendanceRecordsSection");
+    const recordsContent = document.getElementById("attendanceRecordsContent");
+
+    if (
+        selectedAttendanceSessionId &&
+        document.visibilityState === "visible" &&
+        recordsSection &&
+        recordsContent &&
+        recordsContent.style.display !== "none"
+    ) {
+        loadSessionAttendance(selectedAttendanceSessionId, { silent: true });
+    }
+}, 5000);
+
+
+// ======================================
 // START OR END ATTENDANCE
 // ======================================
 
@@ -862,6 +1058,33 @@ async function updateAttendanceSession(sessionId, action) {
             { method: "PATCH" }
         );
 
+        // Generate and display QR code after activation
+        if (action === "activate") {
+
+            if (result.qr_token) {
+
+                displayAttendanceQRCode(
+                    sessionId,
+                    result.qr_token
+                );
+
+            } else {
+
+                alert(
+                    "Attendance started, but the QR token was not returned. Please check the backend response."
+                );
+
+            }
+
+        }
+
+        // Hide QR code when attendance is deactivated
+        if (action === "deactivate") {
+
+            closeAttendanceQRCode();
+
+        }
+
         alert(
             result.message ||
             (action === "activate"
@@ -885,6 +1108,121 @@ async function updateAttendanceSession(sessionId, action) {
 
 }
 
+
+// ======================================
+// DISPLAY ATTENDANCE QR CODE
+// ======================================
+
+function displayAttendanceQRCode(sessionId, qrToken) {
+
+    const qrSection = document.getElementById("qrCodeSection");
+
+    const qrContainer = document.getElementById("qrCodeContainer");
+
+    const sessionInfo = document.getElementById("qrCodeSessionInfo");
+
+    if (!qrSection || !qrContainer || !sessionInfo) {
+
+        alert("QR code display section was not found.");
+
+        return;
+
+    }
+
+    if (typeof QRCode === "undefined") {
+
+        alert("QR Code library failed to load. Please refresh the page.");
+
+        return;
+
+    }
+
+    // Clear any previous QR code
+    qrContainer.innerHTML = "";
+
+    // Prepare the information students will scan
+    const qrPayload = JSON.stringify({
+
+        session_id: sessionId,
+
+        qr_token: qrToken
+
+    });
+
+    // Generate QR code
+    new QRCode(qrContainer, {
+
+        text: qrPayload,
+
+        width: 250,
+
+        height: 250,
+
+        colorDark: "#000000",
+
+        colorLight: "#ffffff",
+
+        correctLevel: QRCode.CorrectLevel.H
+
+    });
+
+    sessionInfo.textContent =
+        `Attendance Session ID: ${sessionId}`;
+
+    // Display QR section
+    qrSection.style.display = "block";
+
+    qrSection.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
+
+    });
+
+}
+
+
+// ======================================
+// CLOSE QR CODE DISPLAY
+// ======================================
+
+function closeAttendanceQRCode() {
+
+    const qrSection = document.getElementById("qrCodeSection");
+
+    const qrContainer = document.getElementById("qrCodeContainer");
+
+    if (qrContainer) {
+
+        qrContainer.innerHTML = "";
+
+    }
+
+    if (qrSection) {
+
+        qrSection.style.display = "none";
+
+    }
+
+}
+
+
+// ======================================
+// QR CODE CLOSE BUTTON
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const closeButton = document.getElementById("closeQrCodeButton");
+
+    if (closeButton) {
+
+        closeButton.addEventListener("click", closeAttendanceQRCode);
+
+    }
+
+});
 
 // ======================================
 // PERMANENTLY CLOSE SESSION
@@ -938,6 +1276,80 @@ async function permanentlyCloseSession(sessionId) {
 
 
 // ======================================
+// LOAD REGISTERED LECTURE VENUES
+// ======================================
+
+async function loadLecturerVenues() {
+
+    const venueSelect = document.getElementById("venueSelect");
+    const venueInfo = document.getElementById("venueInfo");
+
+    if (!venueSelect) return;
+
+    venueSelect.disabled = true;
+    venueSelect.innerHTML = `<option value="">Loading registered venues...</option>`;
+
+    try {
+        const result = await apiRequest("/lecturer/venues");
+        const venues = Array.isArray(result.venues) ? result.venues : [];
+
+        venueSelect.innerHTML = `<option value="">Select a lecture venue</option>`;
+
+        if (venues.length === 0) {
+            venueSelect.innerHTML = `<option value="">No registered venues available</option>`;
+            if (venueInfo) {
+                venueInfo.textContent = "No venues have been registered for your department.";
+            }
+            return;
+        }
+
+        venues.forEach(venue => {
+            const option = document.createElement("option");
+            option.value = venue.id;
+            option.textContent = venue.venue_name;
+            option.dataset.radius = venue.default_radius_m;
+            venueSelect.appendChild(option);
+        });
+
+        venueSelect.disabled = false;
+
+        if (venueInfo) {
+            venueInfo.textContent = `${venues.length} registered lecture venue(s) available.`;
+        }
+    } catch (error) {
+        console.error("Load lecturer venues error:", error);
+        venueSelect.innerHTML = `<option value="">Unable to load venues</option>`;
+        if (venueInfo) venueInfo.textContent = error.message;
+    }
+}
+
+
+// ======================================
+// SHOW SELECTED VENUE RADIUS
+// ======================================
+
+const venueSelectElement = document.getElementById("venueSelect");
+
+if (venueSelectElement) {
+    venueSelectElement.addEventListener("change", function() {
+        const venueInfo = document.getElementById("venueInfo");
+        if (!venueInfo) return;
+
+        const selectedOption = this.options[this.selectedIndex];
+        if (!this.value) {
+            venueInfo.textContent = "Select the registered venue where the lecture will take place.";
+            return;
+        }
+
+        const radius = selectedOption.dataset.radius;
+        venueInfo.textContent = radius
+            ? `Attendance GPS radius: ${radius} metres.`
+            : "Venue selected. Its registered GPS radius will be applied automatically.";
+    });
+}
+
+
+// ======================================
 // CREATE ATTENDANCE SESSION
 // ======================================
 
@@ -950,6 +1362,8 @@ if (createSessionForm) {
         event.preventDefault();
 
         const courseId = document.getElementById("courseSelect").value;
+
+        const venueId = document.getElementById("venueSelect").value;
 
         const sessionDate = document.getElementById("sessionDate").value;
 
@@ -970,9 +1384,9 @@ if (createSessionForm) {
 
         // VALIDATION
 
-        if (!courseId || !sessionDate || !startTime || !endTime) {
+        if (!courseId || !venueId || !sessionDate || !startTime || !endTime) {
 
-            message.textContent = "Please complete all fields.";
+            message.textContent = "Please select a course and lecture venue, then complete all fields.";
 
             message.style.color = "red";
 
@@ -1009,6 +1423,7 @@ if (createSessionForm) {
 
                 body: JSON.stringify({
                     course_id: courseId,
+                    venue_id: venueId,
                     session_date: sessionDate,
                     start_time: startTime,
                     end_time: endTime
@@ -1616,6 +2031,8 @@ async function initializeDashboard() {
 
     await loadLecturerDashboard();
 
+    await loadLecturerVenues();
+
     populateHistoryCourseFilter();
 
     await loadAttendanceSessions();
@@ -2123,4 +2540,65 @@ if (exportReportPDFButton) {
 
     });
 
+}
+
+// ======================================
+// EXPORT ATTENDANCE REPORT AS EXCEL
+// ======================================
+
+const exportReportExcelButton = document.getElementById("exportReportExcel");
+
+if (exportReportExcelButton) {
+    exportReportExcelButton.addEventListener("click", () => {
+        if (!latestAttendanceReport) {
+            alert("Please generate an attendance report first.");
+            return;
+        }
+
+        if (!window.XLSX) {
+            alert("Excel export library could not load. Check your internet connection and refresh.");
+            return;
+        }
+
+        const report = latestAttendanceReport;
+        const course = report.course || {};
+        const summary = report.summary || {};
+        const period = report.report_period || {};
+        const students = Array.isArray(report.students) ? report.students : [];
+
+        const rows = students.map((student, index) => ({
+            "S/N": index + 1,
+            "Student Name": student.full_name || "Unknown Student",
+            "Matric Number": student.matric_number || "N/A",
+            "Total Classes": student.total_classes ?? 0,
+            "Attended": student.classes_attended ?? 0,
+            "Missed": student.classes_missed ?? 0,
+            "Attendance Percentage": `${student.attendance_percentage ?? 0}%`
+        }));
+
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.aoa_to_sheet([
+            ["STUDENT ATTENDANCE REPORT"],
+            ["Course", `${course.course_code || "N/A"} - ${course.course_title || course.title || "Untitled Course"}`],
+            ["Total Students", summary.total_students ?? students.length],
+            ["Total Classes", summary.total_classes ?? 0],
+            ["From Date", period.from_date || "Not specified"],
+            ["To Date", period.to_date || "Not specified"],
+            [],
+            ["S/N", "Student Name", "Matric Number", "Total Classes", "Attended", "Missed", "Attendance Percentage"]
+        ]);
+
+        if (rows.length) {
+            XLSX.utils.sheet_add_json(worksheet, rows, { origin: "A9", skipHeader: true });
+        }
+
+        worksheet["!cols"] = [
+            { wch: 8 }, { wch: 30 }, { wch: 20 }, { wch: 15 },
+            { wch: 12 }, { wch: 12 }, { wch: 24 }
+        ];
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Attendance Report");
+
+        const safeCourseCode = String(course.course_code || "Course").replace(/[^a-z0-9_-]/gi, "_");
+        XLSX.writeFile(workbook, `${safeCourseCode}_Attendance_Report.xlsx`);
+    });
 }

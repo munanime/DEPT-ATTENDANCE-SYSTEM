@@ -148,6 +148,51 @@
         </section>
 
 
+
+        <!-- ====================================== -->
+        <!-- COURSE ENROLMENT ROSTER -->
+        <!-- ====================================== -->
+
+        <section class="section-card" id="courseRosterSection" style="display: none;">
+            <div class="section-heading">
+                <div>
+                    <h2 id="courseRosterTitle">Enrolled Students</h2>
+                    <p id="courseRosterSummary">Students registered for this course.</p>
+                </div>
+                <button type="button" id="closeCourseRoster" class="refresh-button">Close</button>
+            </div>
+
+            <div class="roster-toolbar">
+                <div class="form-group">
+                    <label for="courseRosterSearch">Search students</label>
+                    <input type="search" id="courseRosterSearch"
+                        placeholder="Search name, matric number or email">
+                </div>
+                <div class="roster-export-actions">
+                    <button type="button" id="exportRosterExcel">Download Excel</button>
+                    <button type="button" id="exportRosterPDF">Download PDF</button>
+                </div>
+            </div>
+
+            <p id="courseRosterMessage" class="message" aria-live="polite"></p>
+
+            <div class="table-container">
+                <table id="courseRosterTable">
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Student Name</th>
+                            <th>Matric Number</th>
+                            <th>Email Address</th>
+                        </tr>
+                    </thead>
+                    <tbody id="courseRosterTableBody">
+                        <tr><td colspan="4">Select a course to view enrolled students.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <!-- CREATE ATTENDANCE SESSION -->
         <section class="section-card">
 
@@ -168,6 +213,20 @@
                         <select id="courseSelect" required>
                             <option value="">Loading courses...</option>
                         </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="venueSelect">Select Lecture Venue</label>
+
+                        <select id="venueSelect" required disabled>
+                            <option value="">Loading registered venues...</option>
+                        </select>
+
+                        <small id="venueInfo" class="venue-info">
+                            Select the registered venue where the lecture will take place.
+                        </small>
 
                     </div>
 
@@ -364,6 +423,10 @@
 
                     <button type="button" id="exportReportPDF">
                         Download PDF
+                    </button>
+
+                    <button type="button" id="exportReportExcel">
+                        Download Excel
                     </button>
 
                 </div>
@@ -638,6 +701,51 @@
 
         </section>
 
+        <!-- ====================================== -->
+        <!-- QR CODE DISPLAY -->
+        <!-- ====================================== -->
+
+        <section
+            id="qrCodeSection"
+            class="section-card"
+            style="display: none; text-align: center;"
+        >
+
+            <h2>Live Attendance QR Code</h2>
+
+            <p>
+                Ask students to scan this QR code to mark their attendance.
+            </p>
+
+            <div
+                id="qrCodeContainer"
+                style="
+                    display: flex;
+                    justify-content: center;
+                    margin: 25px auto;
+                    padding: 20px;
+                    background: white;
+                    width: fit-content;
+                    border-radius: 12px;
+                "
+            ></div>
+
+            <p id="qrCodeSessionInfo"></p>
+
+            <p style="color: #dc2626;">
+                Keep this QR code private. It is valid only while
+                the attendance session remains active.
+            </p>
+
+            <button
+                type="button"
+                id="closeQrCodeButton"
+            >
+                Close QR Display
+            </button>
+
+        </section>
+
     </main>
 
 
@@ -651,10 +759,14 @@
 <!-- jsPDF AutoTable Plugin -->
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 
+<!-- Excel export library -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- QR Code Generation Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <!-- Lecturer Dashboard JavaScript -->
 <script src="js/lecturer-dashboard.js"></script>
-    <!-- LECTURER DASHBOARD JAVASCRIPT -->
-    <script src="js/lecturer-dashboard.js"></script>
 
 </body>
 

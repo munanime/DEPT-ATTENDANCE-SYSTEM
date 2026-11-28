@@ -132,7 +132,7 @@ async function adminOnly(req, res, next) {
 
                 .from("profiles")
 
-                .select("id, full_name, email, role, department_id")
+                .select("id, full_name, email, role, department_id, is_active")
 
                 .eq("id", data.user.id)
 
@@ -440,7 +440,8 @@ router.post("/register", adminOnly, async (req, res) => {
 
                         department_id: department_id,
 
-                        matric_number: null
+                        matric_number: null,
+                        is_active: true
 
                     },
 
@@ -452,7 +453,7 @@ router.post("/register", adminOnly, async (req, res) => {
 
                 )
 
-                .select("id, full_name, email, role, department_id")
+                .select("id, full_name, email, role, department_id, is_active")
 
                 .single();
 
@@ -618,7 +619,7 @@ router.post("/login", async (req, res) => {
 
                 .from("profiles")
 
-                .select("id, full_name, email, role, department_id")
+                .select("id, full_name, email, role, department_id, is_active")
 
                 .eq("id", userId)
 
@@ -655,6 +656,18 @@ router.post("/login", async (req, res) => {
                 success: false,
 
                 message: "Access denied. Lecturers only."
+
+            });
+
+        }
+
+        if (lecturer.is_active === false) {
+
+            return res.status(403).json({
+
+                success: false,
+
+                message: "Your lecturer account is deactivated. Please contact your department administrator."
 
             });
 
@@ -835,7 +848,7 @@ async function lecturerOnly(req, res, next) {
 
                 .from("profiles")
 
-                .select("id, full_name, email, role, department_id")
+                .select("id, full_name, email, role, department_id, is_active")
 
                 .eq("id", data.user.id)
 
@@ -877,6 +890,18 @@ async function lecturerOnly(req, res, next) {
 
         }
 
+        if (lecturer.is_active === false) {
+
+            return res.status(403).json({
+
+                success: false,
+
+                message: "Your lecturer account is deactivated. Please contact your department administrator."
+
+            });
+
+        }
+
 
 
         req.user = data.user;
@@ -911,6 +936,44 @@ async function lecturerOnly(req, res, next) {
 
 
 
+
+
+// ======================================
+// GET REGISTERED VENUES FOR LECTURER DEPARTMENT
+// GET /venues
+// ======================================
+
+router.get("/venues", lecturerOnly, async (req, res) => {
+    try {
+        const departmentId = req.lecturer.department_id;
+
+        if (!departmentId) {
+            return res.status(400).json({
+                success: false,
+                message: "Your lecturer profile has no department assigned."
+            });
+        }
+
+        const { data: venues, error } = await supabaseAdmin
+            .from("venues")
+            .select("id, venue_name, latitude, longitude, default_radius_m")
+            .eq("department_id", departmentId)
+            .order("venue_name", { ascending: true });
+
+        if (error) throw error;
+
+        return res.status(200).json({
+            success: true,
+            venues: venues || []
+        });
+    } catch (error) {
+        console.error("Get lecturer venues error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve lecture venues."
+        });
+    }
+});
 
 
 // ======================================
@@ -1501,6 +1564,30 @@ async function generateAttendanceCode() {
 
 }
 
+// ======================================
+// GENERATE SECURE QR TOKEN
+// ======================================
+function generateQrToken() {
+    return crypto.randomBytes(32).toString("hex");
+}
+
+// ======================================
+// HASH QR TOKEN BEFORE DATABASE STORAGE
+// ======================================
+function hashQrToken(token) {
+    return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+// ======================================
+// HIDE QR TOKEN HASH FROM API RESPONSES
+// ======================================
+function hideQrTokenHash(session) {
+    if (!session) return session;
+    const { qr_token_hash, ...safeSession } = session;
+    return safeSession;
+}
+
+
 
 
 
@@ -1564,26 +1651,20 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
 
 
         const {
-
             course_id,
-
             session_date,
-
             start_time,
-
-            end_time
-
+            end_time,
+            venue_id
         } = req.body;
 
-
-
-        if (!course_id || !session_date || !start_time || !end_time) {
+        if (!course_id || !session_date || !start_time || !end_time || !venue_id) {
 
             return res.status(400).json({
 
                 success: false,
 
-                message: "Course, session date, start time and end time are required."
+                message: "Course, venue, session date, start time and end time are required."
 
             });
 
@@ -1699,7 +1780,7 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
 
                 .from("courses")
 
-                .select("id, course_code, course_title")
+                .select("id, course_code, course_title, department_id")
 
                 .eq("id", course_id)
 
@@ -1729,7 +1810,48 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
 
         }
 
+        // The selected venue must belong to the course department and
+        // the lecturer must be assigned to that same department.
+        if (
+            !course.department_id ||
+            !req.lecturer.department_id ||
+            course.department_id !== req.lecturer.department_id
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "This course does not belong to your assigned department."
+            });
+        }
 
+        const { data: venue, error: venueError } = await supabaseAdmin
+            .from("venues")
+            .select("id, venue_name, department_id, latitude, longitude, default_radius_m")
+            .eq("id", venue_id)
+            .eq("department_id", course.department_id)
+            .maybeSingle();
+
+        if (venueError) throw venueError;
+
+        if (!venue) {
+            return res.status(404).json({
+                success: false,
+                message: "Selected venue was not found in your department."
+            });
+        }
+
+        if (
+            !Number.isFinite(venue.latitude) ||
+            !Number.isFinite(venue.longitude) ||
+            !Number.isFinite(venue.default_radius_m) ||
+            venue.latitude < -90 || venue.latitude > 90 ||
+            venue.longitude < -180 || venue.longitude > 180 ||
+            venue.default_radius_m <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "The selected venue has invalid GPS settings."
+            });
+        }
 
         // Generate attendance code
 
@@ -1762,6 +1884,12 @@ router.post("/sessions", lecturerOnly, async (req, res) => {
                     end_time: normalizedEnd,
 
                     attendance_code: attendanceCode,
+
+                    venue_id: venue.id,
+                    location_source: "registered_venue",
+                    venue_latitude: venue.latitude,
+                    venue_longitude: venue.longitude,
+                    allowed_radius_m: venue.default_radius_m,
 
                     is_active: false,
 
@@ -1923,7 +2051,7 @@ router.get("/sessions", lecturerOnly, async (req, res) => {
 
             total_sessions: sessions.length,
 
-            sessions: sessions
+            sessions: (sessions || []).map(hideQrTokenHash)
 
         });
 
@@ -2057,9 +2185,9 @@ router.get("/sessions/:id", lecturerOnly, async (req, res) => {
 
             message: "Session retrieved successfully.",
 
-            session: {
+          session: {
 
-                ...session,
+                ...hideQrTokenHash(session),
 
                 course: course,
 
@@ -2169,46 +2297,31 @@ router.patch("/sessions/:id/activate", lecturerOnly, async (req, res) => {
 
 
 
+        // Generate a fresh QR token for this activation.
+        // Only the SHA-256 hash is stored in the database.
+        const qrToken = generateQrToken();
+        const qrTokenHash = hashQrToken(qrToken);
+
         const { data: updatedSession, error } =
-
             await supabaseAdmin
-
                 .from("sessions")
-
                 .update({
-
-                    is_active: true
-
+                    is_active: true,
+                    qr_token_hash: qrTokenHash
                 })
-
                 .eq("id", session.id)
-
                 .eq("lecturer_id", req.lecturer.id)
-
                 .eq("is_ended", false)
-
                 .select("*")
-
                 .single();
 
-
-
-        if (error) {
-
-            throw error;
-
-        }
-
-
+        if (error) throw error;
 
         return res.status(200).json({
-
             success: true,
-
             message: "Attendance session activated successfully.",
-
-            session: updatedSession
-
+            session: hideQrTokenHash(updatedSession),
+            qr_token: qrToken
         });
 
 
@@ -2314,9 +2427,8 @@ router.patch("/sessions/:id/deactivate", lecturerOnly, async (req, res) => {
                 .from("sessions")
 
                 .update({
-
-                    is_active: false
-
+                    is_active: false,
+                    qr_token_hash: null
                 })
 
                 .eq("id", session.id)
@@ -2345,7 +2457,7 @@ router.patch("/sessions/:id/deactivate", lecturerOnly, async (req, res) => {
 
             message: "Attendance session deactivated successfully.",
 
-            session: updatedSession
+            session: hideQrTokenHash(updatedSession)
 
         });
 
@@ -2446,11 +2558,9 @@ router.patch("/sessions/:id/close", lecturerOnly, async (req, res) => {
                 .from("sessions")
 
                 .update({
-
                     is_active: false,
-
-                    is_ended: true
-
+                    is_ended: true,
+                    qr_token_hash: null
                 })
 
                 .eq("id", session.id)
@@ -2479,7 +2589,7 @@ router.patch("/sessions/:id/close", lecturerOnly, async (req, res) => {
 
             message: "Attendance session has been permanently closed. It can no longer be reactivated.",
 
-            session: updatedSession
+            session: hideQrTokenHash(updatedSession)
 
         });
 
@@ -3024,7 +3134,7 @@ router.get("/attendance-report", lecturerOnly, async (req, res) => {
         const { data: course, error: courseError } =
             await supabaseAdmin
                 .from("courses")
-                .select("id, course_code, course_title")
+                .select("id, course_code, course_title, department_id")
                 .eq("id", course_id)
                 .eq("lecturer_id", lecturerId)
                 .maybeSingle();

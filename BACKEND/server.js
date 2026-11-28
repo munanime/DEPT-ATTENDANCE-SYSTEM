@@ -7,6 +7,7 @@ const registerRoutes = require("./routes/register.routes");
 const studentRoutes = require("./routes/student.routes");
 const courseRoutes = require("./routes/course.routes");
 const lecturerRoutes = require("./routes/lecturer.routes");
+const adminRoutes = require("./routes/admin.routes");
 
 const app = express();
 
@@ -38,6 +39,9 @@ app.use("/api/courses", courseRoutes);
 
 // Lecturer Routes
 app.use("/api/lecturer", lecturerRoutes);
+
+// Department Admin Routes
+app.use("/api/admin", adminRoutes);
 
 
 // Start Server

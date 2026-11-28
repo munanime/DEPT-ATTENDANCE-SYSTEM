@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Department Admin | CS Attendance</title>
+
+    <!-- Admin Dashboard Stylesheet -->
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+</head>
+
+<body>
+
+    <!-- ==============================
+         TOP NAVIGATION BAR
+    =============================== -->
+
+    <header class="topbar">
+
+        <a class="brand" href="admin-dashboard.html">
+
+            <span class="brand-mark">CS</span>
+
+            <span>
+                <strong>CS Attendance</strong>
+                <small>Department Administration</small>
+            </span>
+
+        </a>
+
+        <div class="top-actions">
+
+            <span id="adminDisplayName">Administrator</span>
+
+            <button
+                id="logoutButton"
+                class="logout-button"
+                type="button"
+            >
+                Log out
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==============================
+         MAIN DASHBOARD CONTENT
+    =============================== -->
+
+    <main class="page-wrap">
+
+        <!-- Welcome Section -->
+
+        <section class="welcome-row">
+
+            <div>
+
+                <span class="eyebrow">
+                    ADMINISTRATOR PORTAL
+                </span>
+
+                <h1>Department overview</h1>
+
+                <p>
+                    Monitor users, courses and attendance across your department.
+                </p>
+
+            </div>
+
+            <button
+                id="refreshButton"
+                class="refresh-button"
+                type="button"
+            >
+                ↻ Refresh data
+            </button>
+
+            <a class="refresh-button" href="student-management.html" style="text-decoration:none;">
+                Manage students
+            </a>
+
+            <a class="refresh-button" href="lecturer-management.html" style="text-decoration:none;">
+                Manage lecturers
+            </a>
+            <a class="refresh-button" href="course-management.html" style="text-decoration:none;">
+    Manage courses
+</a>
+
+        </section>
+
+
+        <!-- ==============================
+             DASHBOARD MESSAGE
+        =============================== -->
+
+        <div
+            id="pageMessage"
+            class="message"
+            role="status"
+        >
+            Loading dashboard information…
+        </div>
+
+
+        <!-- ==============================
+             DEPARTMENT STATISTICS
+        =============================== -->
+
+        <section
+            class="stats-grid"
+            aria-label="Department statistics"
+        >
+
+            <!-- Total Students -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon students">ST</span>
+
+                <div>
+                    <p>Students</p>
+                    <strong id="studentCount">—</strong>
+                </div>
+
+            </article>
+
+
+            <!-- Total Lecturers -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon lecturers">LE</span>
+
+                <div>
+                    <p>Lecturers</p>
+                    <strong id="lecturerCount">—</strong>
+                </div>
+
+            </article>
+
+
+            <!-- Total Courses -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon courses">CO</span>
+
+                <div>
+                    <p>Courses</p>
+                    <strong id="courseCount">—</strong>
+                </div>
+
+            </article>
+
+
+            <!-- Total Departments -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon departments">DP</span>
+
+                <div>
+                    <p>Departments</p>
+                    <strong id="departmentCount">—</strong>
+                </div>
+
+            </article>
+
+
+            <!-- Total Attendance Records -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon attendance">AT</span>
+
+                <div>
+                    <p>Attendance records</p>
+                    <strong id="attendanceCount">—</strong>
+                </div>
+
+            </article>
+
+
+            <!-- Total Administrators -->
+
+            <article class="stat-card">
+
+                <span class="stat-icon admins">AD</span>
+
+                <div>
+                    <p>Administrators</p>
+                    <strong id="adminCount">—</strong>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- ==============================
+             RECENT ACTIVITY SECTIONS
+        =============================== -->
+
+        <section class="content-grid">
+
+
+            <!-- Recently Added Courses -->
+
+            <article class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Recently added courses</h2>
+
+                        <p>
+                            Latest courses in the system
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Course code</th>
+                                <th>Course title</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="recentCourses">
+
+                            <tr>
+                                <td colspan="2">
+                                    Loading courses…
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+
+            <!-- Recently Added Users -->
+
+            <article class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Recently added users</h2>
+
+                        <p>
+                            Latest registered accounts
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="recentUsers"
+                    class="user-list"
+                >
+
+                    <p>Loading users…</p>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- ==============================
+             FOOTER
+        =============================== -->
+
+        <footer>
+            CS Attendance Management System · Department Admin
+        </footer>
+
+    </main>
+
+
+    <!-- Admin Dashboard JavaScript -->
+
+    <script src="js/admin-dashboard.js"></script>
+
+</body>
+
+</html>

@@ -61,6 +61,8 @@ if (loginForm) {
                 window.location.href = "dashboard.html";
             } else if (result.user.role === "lecturer") {
                 window.location.href = "lecturer-dashboard.html";
+            } else if (result.user.role === "admin") {
+                window.location.href = "admin-dashboard.html";
             } else {
                 sessionStorage.removeItem("attendanceToken");
                 sessionStorage.removeItem("attendanceUser");

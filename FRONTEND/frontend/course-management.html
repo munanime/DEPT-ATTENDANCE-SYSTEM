@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management | CS Attendance</title>
+    <link rel="stylesheet" href="css/course-management.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="admin-dashboard.html">
+            <span class="brand-mark">CS</span>
+            <span>
+                <strong>CS Attendance</strong>
+                <small>Department Administration</small>
+            </span>
+        </a>
+        <div class="top-actions">
+            <a class="back-link" href="admin-dashboard.html">← Admin dashboard</a>
+            <span id="adminDisplayName">Administrator</span>
+            <button id="logoutButton" class="logout-button" type="button">Log out</button>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <section class="page-heading">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PORTAL</span>
+                <h1>Course management</h1>
+                <p>Create courses, assign departments and lecturers, and manage enrolments.</p>
+            </div>
+            <button id="showCreateButton" class="primary-button" type="button">+ Create course</button>
+        </section>
+
+        <div id="pageMessage" class="message" role="status">Loading courses…</div>
+
+        <section class="toolbar panel" aria-label="Course filters">
+            <input id="searchInput" type="search" placeholder="Search course code or title">
+            <select id="departmentFilter">
+                <option value="">All departments</option>
+            </select>
+            <select id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Deactivated</option>
+            </select>
+            <button id="refreshButton" class="secondary-button" type="button">↻ Refresh</button>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Course code</th>
+                            <th>Course title</th>
+                            <th>Department</th>
+                            <th>Lecturer</th>
+                            <th>Students</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTable">
+                        <tr><td colspan="7">Loading courses…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>CS Attendance Management System · Course Management</footer>
+    </main>
+
+    <!-- Create / Edit Course Modal -->
+    <div id="courseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <div>
+                    <span class="eyebrow">COURSE DETAILS</span>
+                    <h2 id="modalTitle">Create course</h2>
+                    <p>Enter the course details and select its department.</p>
+                </div>
+                <button id="closeModalButton" class="icon-button" type="button" aria-label="Close">×</button>
+            </div>
+
+            <form id="courseForm">
+                <input id="courseId" type="hidden">
+
+                <label>
+                    Course code
+                    <input id="courseCode" type="text" maxlength="30" placeholder="e.g. COS 301" required>
+                </label>
+
+                <label>
+                    Course title
+                    <input id="courseTitle" type="text" maxlength="150" placeholder="e.g. Software Engineering" required>
+                </label>
+
+                <label>
+                    Department
+                    <select id="departmentId" required>
+                        <option value="">Select department</option>
+                    </select>
+                </label>
+
+                <label>
+                    Assign lecturer (optional)
+                    <select id="lecturerId">
+                        <option value="">No lecturer assigned</option>
+                    </select>
+                    <small>Only active lecturers in the selected department can be assigned.</small>
+                </label>
+
+                <div class="form-actions">
+                    <button id="cancelButton" class="secondary-button" type="button">Cancel</button>
+                    <button id="saveButton" class="primary-button" type="submit">Create course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Course Enrolment Modal -->
+    <div id="enrolmentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="enrolmentTitle">
+        <div class="modal-card wide-card">
+            <div class="modal-heading">
+                <div>
+                    <span class="eyebrow">STUDENT ENROLMENT</span>
+                    <h2 id="enrolmentTitle">Manage enrolments</h2>
+                    <p id="enrolmentDescription">View and manage students enrolled in this course.</p>
+                </div>
+                <button id="closeEnrolmentButton" class="icon-button" type="button" aria-label="Close">×</button>
+            </div>
+
+            <div class="enrolment-grid">
+                <section>
+                    <h3>Enrolled students</h3>
+                    <div id="enrolledStudents" class="student-list">Loading enrolments…</div>
+                </section>
+                <section>
+                    <h3>Add a student</h3>
+                    <input id="studentSearchInput" class="student-search" type="search" placeholder="Search name or matric number">
+                    <div id="availableStudents" class="student-list">Loading students…</div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/course-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturer Management | CS Attendance</title>
+    <link rel="stylesheet" href="css/lecturer-management.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="admin-dashboard.html">
+            <span class="brand-mark">CS</span>
+            <span><strong>CS Attendance</strong><small>Lecturer Management</small></span>
+        </a>
+        <div class="top-actions">
+            <a href="admin-dashboard.html" class="back-link">Dashboard</a>
+            <span id="adminDisplayName">Administrator</span>
+            <button id="logoutButton" class="logout-button" type="button">Log out</button>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <section class="page-heading">
+            <div>
+                <span class="eyebrow">ADMINISTRATOR PORTAL</span>
+                <h1>Lecturer management</h1>
+                <p>Register lecturers, update their profiles, assign courses and manage account access.</p>
+            </div>
+            <button id="showRegisterButton" class="primary-button" type="button">+ Register lecturer</button>
+        </section>
+
+        <div id="pageMessage" class="message" role="status">Loading lecturers…</div>
+
+        <section class="toolbar panel">
+            <input id="searchInput" type="search" placeholder="Search lecturer name or email" aria-label="Search lecturers">
+            <select id="departmentFilter" aria-label="Filter by department">
+                <option value="">All departments</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by account status">
+                <option value="all">All accounts</option>
+                <option value="active">Active</option>
+                <option value="inactive">Deactivated</option>
+            </select>
+            <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lecturer</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Assigned courses</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lecturersTable">
+                        <tr><td colspan="6">Loading lecturers…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>CS Attendance Management System · Lecturer Management</footer>
+    </main>
+
+    <!-- Register / Edit Lecturer -->
+    <div id="lecturerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <div>
+                    <span class="eyebrow">LECTURER ACCOUNT</span>
+                    <h2 id="modalTitle">Register lecturer</h2>
+                </div>
+                <button id="closeModalButton" class="icon-button" type="button" aria-label="Close">×</button>
+            </div>
+
+            <form id="lecturerForm">
+                <input id="lecturerId" type="hidden">
+
+                <label>Full name
+                    <input id="fullName" type="text" required maxlength="120">
+                </label>
+
+                <label>Email address
+                    <input id="email" type="email" required>
+                </label>
+
+                <label>Department
+                    <select id="departmentId" required>
+                        <option value="">Select department</option>
+                    </select>
+                </label>
+
+                <label id="passwordField">Temporary password
+                    <input id="password" type="password" minlength="8" autocomplete="new-password">
+                    <small>At least 8 characters. Share this password securely with the lecturer.</small>
+                </label>
+
+                <div class="form-actions">
+                    <button id="cancelButton" class="secondary-button" type="button">Cancel</button>
+                    <button id="saveButton" class="primary-button" type="submit">Register lecturer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Course Assignment -->
+    <div id="coursesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="coursesModalTitle">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <div>
+                    <span class="eyebrow">COURSE ALLOCATION</span>
+                    <h2 id="coursesModalTitle">Assign courses</h2>
+                    <p id="coursesModalDescription">Select courses for this lecturer.</p>
+                </div>
+                <button id="closeCoursesModalButton" class="icon-button" type="button" aria-label="Close">×</button>
+            </div>
+            <div id="courseChoices" class="course-choices"></div>
+            <div class="form-actions">
+                <button id="cancelCoursesButton" class="secondary-button" type="button">Cancel</button>
+                <button id="saveCoursesButton" class="primary-button" type="button">Save assignments</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/lecturer-management.js"></script>
+</body>
+</html>
