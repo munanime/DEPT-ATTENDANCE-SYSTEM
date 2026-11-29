@@ -1,5 +1,5 @@
 (() => {
-    const API = "http://localhost:3000/api";
+    const API = API_ORIGIN + "/api";
     const token = sessionStorage.getItem("attendanceToken");
     let user = null;
     try { user = JSON.parse(sessionStorage.getItem("attendanceUser") || "null"); } catch (_) {}

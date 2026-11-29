@@ -9,7 +9,7 @@
     const markAll = area.querySelector(".notification-mark-all");
     const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const api = async (path, method="GET") => {
-        const response = await fetch(`http://localhost:3000/api/notifications${path}`, {
+        const response = await fetch(`${API_ORIGIN}/api/notifications${path}`, {
             method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
         });
         const data = await response.json();

@@ -1,0 +1,220 @@
+/* ==========================================================
+   THEME — design tokens + Bootstrap re-skin
+   Loaded on EVERY page, right after Bootstrap.
+   Change a colour here and the whole site follows.
+========================================================== */
+
+:root {
+    /* Brand greens */
+    --brand-900: #082f21;
+    --brand-800: #0d4a33;
+    --brand-700: #115c3f;
+    --brand-600: #16774f;
+    --brand-500: #1c8b58;
+    --brand-200: #bfe3cf;
+    --brand-100: #e3f4ea;
+    --brand-50:  #f2faf5;
+
+    /* Accent */
+    --gold-500: #c8a24a;
+    --gold-100: #f6edd2;
+
+    /* Neutrals */
+    --ink:    #10241b;
+    --muted:  #5f7268;
+    --line:   #e2ebe5;
+    --canvas: #f5f9f6;
+    --surface: #ffffff;
+
+    /* Shape + depth */
+    --radius-sm: 10px;
+    --radius:    16px;
+    --radius-lg: 24px;
+    --shadow-sm: 0 2px 10px rgba(16, 60, 40, .06);
+    --shadow:    0 10px 30px rgba(16, 60, 40, .09);
+    --shadow-lg: 0 24px 60px rgba(8, 47, 33, .18);
+
+    /* Type */
+    --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    /* Old variable names, kept so the existing dashboard CSS still works */
+    --ui-forest: var(--brand-700);
+    --ui-forest-dark: var(--brand-800);
+    --ui-green: var(--brand-500);
+    --ui-ink: var(--ink);
+    --ui-muted: var(--muted);
+    --ui-line: var(--line);
+    --ui-canvas: var(--canvas);
+    --ui-surface: var(--surface);
+    --ui-radius: var(--radius);
+    --ui-shadow: var(--shadow-sm);
+    --ui-shadow-hover: var(--shadow);
+
+    /* Bootstrap 5.3 variables pointed at our brand */
+    --bs-primary: #115c3f;
+    --bs-primary-rgb: 17, 92, 63;
+    --bs-success: #1c8b58;
+    --bs-success-rgb: 28, 139, 88;
+    --bs-warning: #c8a24a;
+    --bs-warning-rgb: 200, 162, 74;
+    --bs-body-font-family: var(--font-body);
+    --bs-body-color: #10241b;
+    --bs-body-color-rgb: 16, 36, 27;
+    --bs-body-bg: #f5f9f6;
+    --bs-body-bg-rgb: 245, 249, 246;
+    --bs-secondary-color: #5f7268;
+    --bs-border-color: #e2ebe5;
+    --bs-border-radius: .75rem;
+    --bs-border-radius-lg: 1rem;
+    --bs-link-color: #115c3f;
+    --bs-link-color-rgb: 17, 92, 63;
+    --bs-link-hover-color: #082f21;
+    --bs-link-hover-color-rgb: 8, 47, 33;
+    --bs-focus-ring-color: rgba(28, 139, 88, .25);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background-color: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+a {
+    text-decoration: none;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(28, 139, 88, .35);
+    outline-offset: 3px;
+}
+
+/* ---------- Bootstrap buttons, branded ---------- */
+
+.btn {
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: 12px;
+    --bs-btn-padding-x: 1.35rem;
+    --bs-btn-padding-y: .7rem;
+    letter-spacing: -.005em;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-brand {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--brand-700);
+    --bs-btn-border-color: var(--brand-700);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--brand-800);
+    --bs-btn-hover-border-color: var(--brand-800);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--brand-900);
+    --bs-btn-active-border-color: var(--brand-900);
+    --bs-btn-disabled-bg: var(--brand-700);
+    --bs-btn-disabled-border-color: var(--brand-700);
+    background-image: linear-gradient(135deg, var(--brand-700), var(--brand-500));
+    box-shadow: 0 8px 20px rgba(17, 92, 63, .25);
+}
+
+.btn-brand:hover {
+    background-image: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+    box-shadow: 0 12px 26px rgba(17, 92, 63, .32);
+}
+
+.btn-gold {
+    --bs-btn-color: #2b2108;
+    --bs-btn-bg: var(--gold-500);
+    --bs-btn-border-color: var(--gold-500);
+    --bs-btn-hover-color: #2b2108;
+    --bs-btn-hover-bg: #d6b25f;
+    --bs-btn-hover-border-color: #d6b25f;
+    box-shadow: 0 8px 20px rgba(200, 162, 74, .3);
+}
+
+.btn-outline-brand {
+    --bs-btn-color: var(--brand-700);
+    --bs-btn-border-color: var(--brand-700);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--brand-700);
+    --bs-btn-hover-border-color: var(--brand-700);
+}
+
+.btn-glass {
+    --bs-btn-color: #fff;
+    --bs-btn-border-color: rgba(255, 255, 255, .35);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: rgba(255, 255, 255, .14);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, .6);
+    background: rgba(255, 255, 255, .06);
+    backdrop-filter: blur(6px);
+}
+
+/* ---------- Bootstrap forms, branded ---------- */
+
+.form-control,
+.form-select {
+    border-color: #d5e2da;
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 .25rem rgba(28, 139, 88, .14);
+}
+
+.form-label {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #3d5247;
+}
+
+.input-group-text {
+    background: var(--brand-50);
+    border-color: #d5e2da;
+    color: var(--brand-600);
+    border-radius: 12px;
+}
+
+.input-group > .form-control:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.input-group > .input-group-text:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

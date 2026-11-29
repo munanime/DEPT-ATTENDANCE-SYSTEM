@@ -2,97 +2,124 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#082f21">
 
     <title>Login | CS Attendance System</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/public.css">
 </head>
 
-<body class="auth-body">
+<body class="auth-page">
 
-    <div class="auth-container">
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
 
-        <div class="auth-logo">
-            <div class="logo-icon">CS</div>
+            <!-- Brand panel (hidden on phones and tablets) -->
+            <aside class="col-lg-5 auth-side d-none d-lg-flex flex-column justify-content-between p-5">
 
-            <h2>CS Attendance</h2>
+                <a href="index.html" class="d-flex align-items-center gap-2 text-white">
+                    <span class="brand-mark">CS</span>
+                    <span>
+                        <span class="d-block fw-bold lh-1">CS Attendance</span>
+                        <small class="opacity-75">Department of Computer Science, UNN</small>
+                    </span>
+                </a>
 
-            <p>Department of Computer Science, UNN</p>
-        </div>
+                <div>
+                    <h2 class="auth-side-title mb-4">Welcome back. Your attendance, all in one place.</h2>
 
+                    <div class="d-grid gap-4 mt-4">
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-qr-code-scan"></i></span>
+                            <div><strong>QR code attendance</strong><span>Check in to class in seconds.</span></div>
+                        </div>
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                            <div><strong>Live monitoring</strong><span>See your records and percentages anytime.</span></div>
+                        </div>
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-shield-lock"></i></span>
+                            <div><strong>Secure by role</strong><span>Students, lecturers and admins each see what they should.</span></div>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="auth-card">
+                <small class="opacity-75">&copy; 2026 University of Nigeria, Nsukka</small>
 
-            <h1>Welcome Back</h1>
+            </aside>
 
-            <p class="auth-description">
-                Sign in to access your attendance dashboard.
-            </p>
+            <!-- Form panel -->
+            <main class="col-lg-7 d-flex flex-column align-items-center justify-content-center p-3 p-sm-4">
 
+                <a href="index.html" class="d-lg-none d-flex align-items-center gap-2 mb-4">
+                    <span class="brand-mark">CS</span>
+                    <span>
+                        <span class="brand-title">CS Attendance</span>
+                        <span class="brand-subtitle">Department of Computer Science, UNN</span>
+                    </span>
+                </a>
 
-            <form id="loginForm">
+                <div class="auth-card">
 
-                <div class="form-group">
+                    <h1 class="auth-title">Welcome Back</h1>
+                    <p class="auth-description mb-4">Sign in to access your attendance dashboard.</p>
 
-                    <label for="email">Email Address</label>
+                    <form id="loginForm">
 
-                    <input
-                     type="email"
-                     id="email"
-                     name="email"
-                     placeholder="Enter your email"
-                     autocomplete="email"
-                     required
-                    >
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" id="email" class="form-control" placeholder="Enter your email" autocomplete="email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" id="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button class="btn password-toggle" type="button" data-toggle-password="password" aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-brand btn-lg w-100 auth-button mt-2">Sign In</button>
+
+                        <p id="formMessage" class="form-message" aria-live="polite"></p>
+
+                    </form>
+
+                    <p class="text-center small mt-4 mb-2">
+                        <a href="forgot-password.html" class="fw-bold">Forgot Password?</a>
+                    </p>
+
+                    <hr class="my-3">
+
+                    <div class="text-center small">
+                        <p class="text-secondary mb-2">Don't have an account? <a href="register.html" class="fw-bold">Create Account</a></p>
+                        <a href="index.html" class="text-secondary"><i class="bi bi-arrow-left"></i> Back to Home</a>
+                    </div>
 
                 </div>
 
-
-                <div class="form-group">
-
-                    <label for="password">Password</label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
-
-                </div>
-
-
-                <button type="submit" class="auth-button">
-                    Sign In
-                </button>
-
-                <p id="formMessage" class="form-message" aria-live="polite"></p>
-
-            </form>
-
-            <p class="forgot-password">
-             <a href="forgot-password.html">Forgot Password?</a>
-                </p>
-            <div class="auth-footer">
-
-                <p>
-                    Don't have an account?
-                    <a href="register.html">Create Account</a>
-                </p>
-
-                <a href="index.html">Back to Home</a>
-
-            </div>
+            </main>
 
         </div>
-
     </div>
 
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth-ui.js"></script>
     <script src="js/main.js"></script>
 
 </body>

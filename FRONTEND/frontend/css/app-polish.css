@@ -1,0 +1,371 @@
+/* ==========================================================
+   APP POLISH — shared look for every dashboard / management page
+   Loaded LAST on those pages, after theme.css and the page's
+   own stylesheet. This used to be copy-pasted into 8 files;
+   now it lives here once. Colours come from css/theme.css.
+========================================================== */
+
+/* ---------- Bootstrap compatibility ----------
+   Bootstrap's reboot adds margins to headings, paragraphs and lists.
+   The dashboards were written without them, so switch them off here. */
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+p, ul, ol, dl, figure, blockquote, pre {
+    margin: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+/* ---------- Top bars ---------- */
+
+.topbar,
+.dashboard-header {
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 3px 18px rgba(16, 60, 40, .04);
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.dashboard-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.brand-mark,
+.brand-icon,
+.logo-icon {
+    background: linear-gradient(145deg, var(--brand-600), var(--brand-900));
+    box-shadow: 0 6px 14px rgba(8, 47, 33, .22);
+}
+
+.brand strong,
+.logo-text h2 {
+    letter-spacing: -.02em;
+}
+
+.eyebrow,
+.dashboard-badge,
+.portal-badge {
+    color: var(--brand-500);
+    letter-spacing: .14em;
+}
+
+/* ---------- Page spacing ---------- */
+
+.page-wrap,
+.page-container,
+.semester-wrap,
+.dashboard-container {
+    padding-top: clamp(24px, 4vw, 42px);
+    padding-bottom: clamp(30px, 4vw, 48px);
+}
+
+.welcome-row,
+.welcome-section,
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.welcome-row h1,
+.welcome-section h1,
+.page-heading h1 {
+    color: var(--ink);
+    letter-spacing: -.04em;
+    line-height: 1.15;
+}
+
+/* ---------- Cards and panels ---------- */
+
+.panel,
+.section-card,
+.stat-card,
+.date-card,
+.semester-form-panel,
+.semester-list-panel,
+.dashboard-profile,
+.statistics-section,
+.history-section,
+.mark-attendance-section,
+.available-sessions-section,
+.course-registration-section,
+.modal-card,
+.notification-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.panel,
+.section-card,
+.stat-card,
+.course-card,
+.student-course-card,
+.available-session-card {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.stat-card:hover,
+.course-card:hover,
+.student-course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-color: var(--brand-200);
+}
+
+.panel,
+.section-card {
+    overflow: hidden;
+}
+
+.panel-heading,
+.section-card .section-heading {
+    padding: 20px 22px;
+    border-bottom: 1px solid #edf2ee;
+}
+
+.panel-heading h2,
+.section-card .section-heading h2 {
+    letter-spacing: -.02em;
+}
+
+.course-card {
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    box-shadow: var(--shadow-sm);
+}
+
+.attendance-code-display,
+.generated-code-container {
+    border-radius: 15px;
+}
+
+.session-code,
+.attendance-code {
+    letter-spacing: .14em;
+}
+
+/* ---------- Buttons ---------- */
+
+.primary-button,
+.refresh-button,
+.refresh-sessions-button,
+.start-session-button,
+.attendance-button,
+.submit-attendance-button,
+.semester-action,
+.course-register-button,
+.course-refresh-button {
+    background-image: linear-gradient(135deg, var(--brand-700), var(--brand-500));
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(17, 92, 63, .18);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.primary-button:hover,
+.refresh-button:hover,
+.refresh-sessions-button:hover,
+.start-session-button:hover,
+.attendance-button:hover,
+.submit-attendance-button:hover,
+.semester-action:hover,
+.course-register-button:hover,
+.course-refresh-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(17, 92, 63, .26);
+    background-image: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+}
+
+button:disabled {
+    transform: none;
+}
+
+.secondary-button,
+.copy-code-button,
+.copy-session-code-button,
+.logout-button,
+#logoutButton,
+.icon-button {
+    border-radius: 10px;
+    transition: transform .18s ease, background .18s ease;
+}
+
+.logout-button:hover,
+#logoutButton:hover {
+    transform: translateY(-1px);
+}
+
+.icon-button:hover {
+    background: var(--brand-100);
+}
+
+/* ---------- Form fields ---------- */
+
+input,
+select,
+textarea {
+    min-height: 44px;
+    border: 1px solid #d5e2da;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 4px rgba(28, 139, 88, .12);
+    outline: 0;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    min-height: 0;
+}
+
+form label {
+    color: #3d5247;
+}
+
+.toolbar {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap,
+.table-container {
+    scrollbar-width: thin;
+    scrollbar-color: #c6d8cc transparent;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th {
+    background: #f7faf8;
+    color: var(--muted);
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+th,
+td {
+    border-bottom: 1px solid #edf2ee;
+}
+
+td {
+    color: #405349;
+}
+
+tbody tr {
+    transition: background-color .16s ease;
+}
+
+tbody tr:hover {
+    background: #f7fbf8;
+}
+
+/* ---------- Pills and messages ---------- */
+
+.status-pill,
+.status,
+.role-pill,
+.live-indicator {
+    border-radius: 999px;
+}
+
+.message,
+.form-message,
+.dashboard-message,
+.attendance-message {
+    border-radius: 11px;
+}
+
+/* ---------- Modal (renamed from .modal to avoid Bootstrap's .modal) ---------- */
+
+.app-modal {
+    backdrop-filter: blur(5px);
+    background: rgba(10, 29, 20, .58);
+}
+
+.modal-card {
+    border-radius: 18px;
+}
+
+/* ---------- Notifications bell ---------- */
+
+.notification-area {
+    z-index: 30;
+}
+
+.notification-bell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-bell .bi {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.notification-item {
+    border-radius: 10px;
+    transition: background .18s ease;
+}
+
+.notification-item:hover {
+    background: #f3f9f5;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+    .topbar {
+        gap: 12px;
+    }
+
+    .top-actions,
+    .topbar-right {
+        flex-wrap: wrap;
+    }
+
+    .statistics-grid,
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .statistics-grid,
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

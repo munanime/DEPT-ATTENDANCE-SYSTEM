@@ -4,7 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Management | CS Attendance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/student-management.css">
+    <link rel="stylesheet" href="css/app-polish.css">
 </head>
 <body>
     <header class="topbar">
@@ -38,7 +45,7 @@
         <footer>CS Attendance Management System · Student Management</footer>
     </main>
 
-    <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="studentModal" class="app-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-card">
             <div class="modal-heading"><div><span class="eyebrow">STUDENT ACCOUNT</span><h2 id="modalTitle">Register student</h2></div><button id="closeModalButton" class="icon-button" type="button" aria-label="Close">×</button></div>
             <form id="studentForm">
@@ -52,6 +59,7 @@
             </form>
         </div>
     </div>
+    <script src="js/config.js"></script>
     <script src="js/student-management.js"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ if (resetPasswordForm) {
             document.getElementById("formMessage");
 
         const button =
-            resetPasswordForm.querySelector("button");
+            resetPasswordForm.querySelector('button[type="submit"]');
 
         if (password.length < 8) {
 
@@ -63,7 +63,7 @@ if (resetPasswordForm) {
             button.textContent = "Updating Password...";
 
             const response = await fetch(
-                "http://localhost:3000/api/auth/reset-password",
+                API_ORIGIN + "/api/auth/reset-password",
                 {
                     method: "POST",
 

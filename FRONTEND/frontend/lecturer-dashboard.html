@@ -7,8 +7,15 @@
 
     <title>Lecturer Dashboard | CS Attendance</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/lecturer-dashboard.css">
     <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/app-polish.css">
 </head>
 
 <body>
@@ -27,7 +34,7 @@
 
         <div class="topbar-right">
             <div id="notificationArea" class="notification-area">
-  <button class="notification-bell" type="button" aria-expanded="false" aria-label="Notifications">♢<span class="notification-count" hidden>0</span></button>
+  <button class="notification-bell" type="button" aria-expanded="false" aria-label="Notifications"><i class="bi bi-bell"></i><span class="notification-count" hidden>0</span></button>
   <section class="notification-panel"><div class="notification-panel-head"><strong>Notifications</strong><button class="notification-mark-all" type="button">Mark all as read</button></div><div class="notification-list"></div></section>
 </div>
             <span id="lecturerHeaderName">Lecturer</span>
@@ -37,13 +44,13 @@
     </header>
 
 
-    <main class="container">
+    <main class="page-container">
 
         <!-- WELCOME SECTION -->
         <section class="welcome-section">
 
             <div>
-                <span class="badge">LECTURER PORTAL</span>
+                <span class="portal-badge">LECTURER PORTAL</span>
 
                 <h1>
                     Welcome back,
@@ -776,7 +783,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <!-- Lecturer Dashboard JavaScript -->
-<script src="js/notifications.js"></script>
+<script src="js/config.js"></script>
+    <script src="js/notifications.js"></script>
 <script src="js/lecturer-dashboard.js"></script>
 
 </body>

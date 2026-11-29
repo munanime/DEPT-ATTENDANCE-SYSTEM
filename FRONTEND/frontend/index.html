@@ -4,260 +4,353 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Digital attendance recording, monitoring and reporting for the Department of Computer Science, University of Nigeria, Nsukka.">
+    <meta name="theme-color" content="#082f21">
 
     <title>Computer Science Attendance System | UNN</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <script>document.documentElement.classList.add("js");</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/public.css">
 </head>
 
 <body>
 
     <!-- Navigation -->
-    <header>
-        <nav class="navbar">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg site-nav py-2">
+            <div class="container">
 
-            <div class="logo">
-                <div class="logo-icon">CS</div>
-
-                <div class="logo-text">
-                    <h2>CS Attendance</h2>
-                    <p>University of Nigeria, Nsukka</p>
-                </div>
-            </div>
-
-            <div class="nav-links">
-                <a href="#home">Home</a>
-                <a href="#about">About</a>
-                <a href="#features">Features</a>
-            </div>
-
-            <div class="nav-buttons">
-                <a href="login.html" class="login-link">Login</a>
-
-                <a href="register.html" class="register-button">
-                    Get Started
+                <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="#home">
+                    <span class="brand-mark">CS</span>
+                    <span>
+                        <span class="brand-title">CS Attendance</span>
+                        <span class="brand-subtitle">University of Nigeria, Nsukka</span>
+                    </span>
                 </a>
-            </div>
 
+                <button class="navbar-toggler border-0 shadow-none" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto gap-lg-2 py-3 py-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#roles">Who it's for</a></li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2 pb-3 pb-lg-0">
+                        <a href="login.html" class="btn btn-link fw-bold text-decoration-none px-3">Login</a>
+                        <a href="register.html" class="btn btn-brand">Get Started</a>
+                    </div>
+                </div>
+
+            </div>
         </nav>
     </header>
 
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
+    <main>
 
-        <div class="hero-content">
+        <!-- Hero -->
+        <section class="hero-section" id="home">
+            <div class="hero-grid"></div>
 
-            <span class="badge">
-                Department of Computer Science, UNN
-            </span>
+            <div class="container position-relative">
+                <div class="row align-items-center g-5">
 
-            <h1>
-                Smarter Attendance.
-                <span>Better Monitoring.</span>
-            </h1>
+                    <div class="col-lg-7">
 
-            <p>
-                A modern digital attendance management system
-                designed to simplify attendance recording,
-                monitoring and reporting for the Department
-                of Computer Science, University of Nigeria, Nsukka.
-            </p>
+                        <span class="hero-pill mb-4">
+                            <span class="hero-pill-dot"></span>
+                            Department of Computer Science, UNN
+                        </span>
 
-            <div class="hero-buttons">
+                        <h1 class="hero-title mb-4">
+                            Smarter Attendance.
+                            <span class="hero-title-accent d-block">Better Monitoring.</span>
+                        </h1>
 
-                <a href="login.html" class="primary-button">
-                    Access Your Account
-                </a>
+                        <p class="hero-lead mb-4">
+                            A modern digital attendance management system designed to simplify
+                            attendance recording, monitoring and reporting for the Department
+                            of Computer Science, University of Nigeria, Nsukka.
+                        </p>
 
-                <a href="#about" class="secondary-button">
-                    Learn More
-                </a>
+                        <div class="d-flex flex-column flex-sm-row gap-3 mb-5">
+                            <a href="login.html" class="btn btn-gold btn-lg">
+                                Access Your Account <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                            <a href="#about" class="btn btn-glass btn-lg">Learn More</a>
+                        </div>
 
+                        <div class="row g-4">
+                            <div class="col-4 hero-stat">
+                                <strong>Digital</strong>
+                                <span>Attendance Recording</span>
+                            </div>
+                            <div class="col-4 hero-stat">
+                                <strong>Real-time</strong>
+                                <span>Attendance Monitoring</span>
+                            </div>
+                            <div class="col-4 hero-stat">
+                                <strong>Secure</strong>
+                                <span>Student Records</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="preview-wrap">
+
+                            <div class="preview-float preview-float-top">
+                                <span class="float-icon"><i class="bi bi-qr-code-scan"></i></span>
+                                <span>QR check-in<small>Scan to mark present</small></span>
+                            </div>
+
+                            <div class="preview-card">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h2 class="h6 fw-bold mb-0">Attendance Overview</h2>
+                                    <span class="preview-chip"><i class="bi bi-circle-fill" style="font-size:.45rem"></i> System Preview</span>
+                                </div>
+
+                                <div class="preview-ring" style="--value: 85">
+                                    <div>
+                                        <strong>85%</strong>
+                                        <span>Attendance Rate</span>
+                                    </div>
+                                </div>
+
+                                <div class="preview-row">
+                                    <span class="preview-dot preview-dot-present"></span>
+                                    <span class="flex-grow-1">Present</span>
+                                    <strong>85%</strong>
+                                </div>
+
+                                <div class="preview-row">
+                                    <span class="preview-dot preview-dot-absent"></span>
+                                    <span class="flex-grow-1">Absent</span>
+                                    <strong>15%</strong>
+                                </div>
+
+                                <p class="text-center text-secondary small mt-3 mb-0">
+                                    Illustrative dashboard preview.
+                                </p>
+
+                            </div>
+
+                            <div class="preview-float preview-float-bottom">
+                                <span class="float-icon float-icon-gold"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                                <span>Reports<small>PDF &amp; Excel export</small></span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
             </div>
+        </section>
 
-            <div class="hero-info">
 
-                <div>
-                    <h3>Digital</h3>
-                    <p>Attendance Recording</p>
+        <!-- About -->
+        <section class="section-pad bg-white" id="about">
+            <div class="container">
+
+                <div class="text-center mx-auto reveal" style="max-width: 760px;">
+                    <span class="section-eyebrow">ABOUT THE SYSTEM</span>
+                    <h2 class="section-title mt-2 mb-3">Modernizing Departmental Attendance Management</h2>
+                    <p class="section-lead mb-0">
+                        The system provides a centralized platform for managing student attendance
+                        across courses offered by the Department of Computer Science, UNN.
+                    </p>
                 </div>
 
-                <div>
-                    <h3>Real-time</h3>
-                    <p>Attendance Monitoring</p>
-                </div>
-
-                <div>
-                    <h3>Secure</h3>
-                    <p>Student Records</p>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="hero-card">
-
-            <div class="card-header">
-                <h3>Attendance Overview</h3>
-                <span class="live-indicator">System Preview</span>
-            </div>
-
-            <div class="attendance-circle">
-                <div>
-                    <h2>85%</h2>
-                    <p>Attendance Rate</p>
-                </div>
-            </div>
-
-            <div class="attendance-details">
-
-                <div>
-                    <span class="detail-dot green-dot"></span>
-                    <p>Present</p>
-                    <strong>85%</strong>
-                </div>
-
-                <div>
-                    <span class="detail-dot red-dot"></span>
-                    <p>Absent</p>
-                    <strong>15%</strong>
+                <div class="row g-4 mt-4 pt-2 text-center">
+                    <div class="col-md-4 reveal">
+                        <div class="step-number mx-auto mb-3">1</div>
+                        <h3 class="h6 fw-bold">Lecturer starts a session</h3>
+                        <p class="text-secondary small mb-0">A unique attendance code and QR code are generated for the class.</p>
+                    </div>
+                    <div class="col-md-4 reveal">
+                        <div class="step-number mx-auto mb-3">2</div>
+                        <h3 class="h6 fw-bold">Students check in</h3>
+                        <p class="text-secondary small mb-0">Students record their attendance by scanning the QR code or entering the code.</p>
+                    </div>
+                    <div class="col-md-4 reveal">
+                        <div class="step-number mx-auto mb-3">3</div>
+                        <h3 class="h6 fw-bold">Everyone stays informed</h3>
+                        <p class="text-secondary small mb-0">Records and percentages update for students, lecturers and administrators.</p>
+                    </div>
                 </div>
 
             </div>
-
-            <p class="preview-note">
-                Illustrative dashboard preview.
-            </p>
-
-        </div>
-
-    </section>
+        </section>
 
 
-    <!-- About Section -->
-    <section class="about-section" id="about">
+        <!-- Features -->
+        <section class="section-pad" id="features">
+            <div class="container">
 
-        <div class="section-heading">
+                <div class="text-center mx-auto mb-5 reveal" style="max-width: 760px;">
+                    <span class="section-eyebrow">OUR FEATURES</span>
+                    <h2 class="section-title mt-2 mb-3">Everything in One Platform</h2>
+                    <p class="section-lead mb-0">
+                        Tools designed to make attendance management easier for students,
+                        lecturers and administrators.
+                    </p>
+                </div>
 
-            <span>ABOUT THE SYSTEM</span>
+                <div class="row g-4">
 
-            <h2>
-                Modernizing Departmental Attendance Management
-            </h2>
+                    <div class="col-sm-6 col-lg-3 reveal">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-qr-code-scan"></i></div>
+                            <h3>QR Code Attendance</h3>
+                            <p>Students can record attendance by scanning unique QR codes generated by lecturers.</p>
+                        </div>
+                    </div>
 
-            <p>
-                The system provides a centralized platform for
-                managing student attendance across courses offered
-                by the Department of Computer Science, UNN.
-            </p>
+                    <div class="col-sm-6 col-lg-3 reveal">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                            <h3>Attendance Monitoring</h3>
+                            <p>Students can monitor their attendance records and percentages for registered courses.</p>
+                        </div>
+                    </div>
 
-        </div>
+                    <div class="col-sm-6 col-lg-3 reveal">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+                            <h3>Automated Reports</h3>
+                            <p>Lecturers and administrators can generate attendance reports and monitor course statistics.</p>
+                        </div>
+                    </div>
 
-    </section>
+                    <div class="col-sm-6 col-lg-3 reveal">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+                            <h3>Secure Access</h3>
+                            <p>Separate access permissions for students, lecturers and departmental administrators.</p>
+                        </div>
+                    </div>
 
-
-    <!-- Features Section -->
-    <section class="features-section" id="features">
-
-        <div class="section-heading">
-
-            <span>OUR FEATURES</span>
-
-            <h2>Everything in One Platform</h2>
-
-            <p>
-                Tools designed to make attendance management
-                easier for students, lecturers and administrators.
-            </p>
-
-        </div>
-
-
-        <div class="features-container">
-
-            <div class="feature-card">
-
-                <div class="feature-icon">01</div>
-
-                <h3>QR Code Attendance</h3>
-
-                <p>
-                    Students can record attendance by scanning
-                    unique QR codes generated by lecturers.
-                </p>
+                </div>
 
             </div>
+        </section>
 
 
-            <div class="feature-card">
+        <!-- Roles -->
+        <section class="section-pad bg-white" id="roles">
+            <div class="container">
 
-                <div class="feature-icon">02</div>
+                <div class="text-center mx-auto mb-5 reveal" style="max-width: 760px;">
+                    <span class="section-eyebrow">BUILT FOR THREE ROLES</span>
+                    <h2 class="section-title mt-2 mb-3">One system, the right tools for everyone</h2>
+                </div>
 
-                <h3>Attendance Monitoring</h3>
+                <div class="row g-4">
 
-                <p>
-                    Students can monitor their attendance
-                    records and percentages for registered courses.
-                </p>
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <div class="role-card">
+                            <div class="feature-icon"><i class="bi bi-mortarboard"></i></div>
+                            <h3>Students</h3>
+                            <ul class="role-list">
+                                <li><i class="bi bi-check-circle-fill"></i> Register for courses</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Mark attendance with a session code or QR</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Track attendance history and percentages</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <div class="role-card role-card-featured">
+                            <div class="feature-icon"><i class="bi bi-person-workspace"></i></div>
+                            <h3>Lecturers</h3>
+                            <ul class="role-list">
+                                <li><i class="bi bi-check-circle-fill"></i> Start attendance sessions for a class</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Generate attendance codes and QR codes</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Review records and export PDF or Excel reports</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <div class="role-card">
+                            <div class="feature-icon"><i class="bi bi-building-gear"></i></div>
+                            <h3>Administrators</h3>
+                            <ul class="role-list">
+                                <li><i class="bi bi-check-circle-fill"></i> Manage students and lecturers</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Manage courses and semesters</li>
+                                <li><i class="bi bi-check-circle-fill"></i> Monitor department-wide statistics</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
 
             </div>
+        </section>
 
 
-            <div class="feature-card">
-
-                <div class="feature-icon">03</div>
-
-                <h3>Automated Reports</h3>
-
-                <p>
-                    Lecturers and administrators can generate
-                    attendance reports and monitor course statistics.
-                </p>
-
+        <!-- Call to action -->
+        <section class="section-pad">
+            <div class="container">
+                <div class="cta-band reveal">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-8">
+                            <h2 class="section-title mb-2">Ready to take attendance the smart way?</h2>
+                            <p class="mb-0 opacity-75">Sign in to your dashboard, or create a student account in under a minute.</p>
+                        </div>
+                        <div class="col-lg-4 d-flex flex-column flex-sm-row justify-content-lg-end gap-3">
+                            <a href="login.html" class="btn btn-gold btn-lg">Sign In</a>
+                            <a href="register.html" class="btn btn-glass btn-lg">Create Account</a>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </section>
 
-
-            <div class="feature-card">
-
-                <div class="feature-icon">04</div>
-
-                <h3>Secure Access</h3>
-
-                <p>
-                    Separate access permissions for students,
-                    lecturers and departmental administrators.
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
+    </main>
 
 
     <!-- Footer -->
-    <footer>
-
-        <div class="footer-content">
-
-            <h3>CS Attendance System</h3>
-
-            <p>
-                Department of Computer Science,
-                University of Nigeria, Nsukka.
-            </p>
-
-            <p>
-                &copy; 2026 Computer Science Attendance Management System.
-            </p>
-
+    <footer class="site-footer py-5">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-7">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="brand-mark" style="width:38px;height:38px;">CS</span>
+                        <strong class="text-white">CS Attendance System</strong>
+                    </div>
+                    <p class="mb-0">Department of Computer Science, University of Nigeria, Nsukka.</p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <a href="login.html" class="me-3">Login</a>
+                    <a href="register.html">Register</a>
+                    <p class="small mt-3 mb-0 opacity-75">&copy; 2026 Computer Science Attendance Management System.</p>
+                </div>
+            </div>
         </div>
-
     </footer>
 
 
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
 
 </body>

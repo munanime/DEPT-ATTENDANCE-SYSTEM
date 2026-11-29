@@ -11,7 +11,7 @@ if (loginForm) {
         const email = document.getElementById("email")?.value.trim();
         const password = document.getElementById("password")?.value;
         const formMessage = document.getElementById("formMessage");
-        const loginButton = loginForm.querySelector('button[type="submit"], button');
+        const loginButton = loginForm.querySelector('button[type="submit"]');
 
         if (!email || !password) {
             if (formMessage) formMessage.textContent = "Enter your email and password.";
@@ -29,7 +29,7 @@ if (loginForm) {
             sessionStorage.removeItem("attendanceToken");
             sessionStorage.removeItem("attendanceUser");
 
-            const response = await fetch("http://localhost:3000/api/auth/login", {
+            const response = await fetch(API_ORIGIN + "/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password })

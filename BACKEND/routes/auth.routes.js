@@ -6,8 +6,10 @@ const router = express.Router();
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 
-const resetRedirectUrl =
-    "http://127.0.0.1:5500/FRONTEND/frontend/reset-password.html";
+// Set SITE_URL (e.g. https://your-app.onrender.com) when deployed
+const resetRedirectUrl = process.env.SITE_URL
+    ? `${process.env.SITE_URL}/reset-password.html`
+    : "http://127.0.0.1:5500/FRONTEND/frontend/reset-password.html";
 
 
 // LOGIN ENDPOINT

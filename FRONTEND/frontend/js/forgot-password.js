@@ -14,7 +14,7 @@ if (forgotPasswordForm) {
             document.getElementById("formMessage");
 
         const button =
-            forgotPasswordForm.querySelector("button");
+            forgotPasswordForm.querySelector('button[type="submit"]');
 
         try {
 
@@ -24,7 +24,7 @@ if (forgotPasswordForm) {
             formMessage.textContent = "";
 
             const response = await fetch(
-                "http://localhost:3000/api/auth/forgot-password",
+                API_ORIGIN + "/api/auth/forgot-password",
                 {
                     method: "POST",
 

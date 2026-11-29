@@ -2,141 +2,147 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#082f21">
 
     <title>Student Registration | CS Attendance System</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/public.css">
 </head>
 
-<body class="auth-body">
+<body class="auth-page">
 
-    <div class="auth-container">
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
 
-        <div class="auth-logo">
+            <!-- Brand panel (hidden on phones and tablets) -->
+            <aside class="col-lg-5 auth-side d-none d-lg-flex flex-column justify-content-between p-5">
 
-            <div class="logo-icon">CS</div>
+                <a href="index.html" class="d-flex align-items-center gap-2 text-white">
+                    <span class="brand-mark">CS</span>
+                    <span>
+                        <span class="d-block fw-bold lh-1">CS Attendance</span>
+                        <small class="opacity-75">Department of Computer Science, UNN</small>
+                    </span>
+                </a>
 
-            <h2>CS Attendance</h2>
+                <div>
+                    <h2 class="auth-side-title mb-4">Join your department on the smart attendance platform.</h2>
 
-            <p>Department of Computer Science, UNN</p>
+                    <div class="d-grid gap-4 mt-4">
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-qr-code-scan"></i></span>
+                            <div><strong>QR code attendance</strong><span>Check in to class in seconds.</span></div>
+                        </div>
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                            <div><strong>Live monitoring</strong><span>See your records and percentages anytime.</span></div>
+                        </div>
+                        <div class="auth-point">
+                            <span class="auth-point-icon"><i class="bi bi-shield-lock"></i></span>
+                            <div><strong>Secure by role</strong><span>Students, lecturers and admins each see what they should.</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <small class="opacity-75">&copy; 2026 University of Nigeria, Nsukka</small>
+
+            </aside>
+
+            <!-- Form panel -->
+            <main class="col-lg-7 d-flex flex-column align-items-center justify-content-center p-3 p-sm-4">
+
+                <a href="index.html" class="d-lg-none d-flex align-items-center gap-2 mb-4">
+                    <span class="brand-mark">CS</span>
+                    <span>
+                        <span class="brand-title">CS Attendance</span>
+                        <span class="brand-subtitle">Department of Computer Science, UNN</span>
+                    </span>
+                </a>
+
+                <div class="auth-card">
+
+                    <h1 class="auth-title">Create Account</h1>
+                    <p class="auth-description mb-4">Register to access your student attendance records.</p>
+
+                    <form id="registerForm">
+
+                        <div class="mb-3">
+                            <label for="fullname" class="form-label">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" id="fullname" class="form-control" placeholder="Enter your full name" autocomplete="name" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regNumber" class="form-label">Registration Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                                <input type="text" id="regNumber" class="form-control" placeholder="Enter your UNN registration number" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" id="email" class="form-control" placeholder="Enter your email" autocomplete="email" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" id="password" class="form-control" placeholder="Create a password" autocomplete="new-password" minlength="8" required>
+                            <button class="btn password-toggle" type="button" data-toggle-password="password" aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            </div>
+                            <div class="strength-bar" id="strengthBar" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            <div class="strength-text" id="strengthText">Use at least 8 characters.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm your password" autocomplete="new-password" minlength="8" required>
+                            <button class="btn password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-brand btn-lg w-100 auth-button mt-2">Create Account</button>
+
+                        <p id="formMessage" class="form-message" aria-live="polite"></p>
+
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center small">
+                        <p class="text-secondary mb-2">Already have an account? <a href="login.html" class="fw-bold">Sign In</a></p>
+                        <a href="index.html" class="text-secondary"><i class="bi bi-arrow-left"></i> Back to Home</a>
+                    </div>
+
+                </div>
+
+            </main>
 
         </div>
-
-
-        <div class="auth-card">
-
-            <h1>Create Account</h1>
-
-            <p class="auth-description">
-                Register to access your student attendance records.
-            </p>
-
-
-            <form id="registerForm">
-
-                <div class="form-group">
-
-                    <label for="fullname">Full Name</label>
-
-                    <input
-                        type="text"
-                        id="fullname"
-                        placeholder="Enter your full name"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label for="regNumber">Registration Number</label>
-
-                    <input
-                        type="text"
-                        id="regNumber"
-                        placeholder="Enter your UNN registration number"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label for="email">Email Address</label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Enter your email"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label for="password">Password</label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Create a password"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label for="confirmPassword">Confirm Password</label>
-
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="Confirm your password"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
-
-                </div>
-
-
-                <button type="submit" class="auth-button">
-                    Create Account
-                </button>
-
-                <p id="formMessage" class="form-message" aria-live="polite"></p>
-
-            </form>
-
-
-            <div class="auth-footer">
-
-                <p>
-                    Already have an account?
-                    <a href="login.html">Sign In</a>
-                </p>
-
-                <a href="index.html">Back to Home</a>
-
-            </div>
-
-        </div>
-
     </div>
 
-    <script src="js/main.js"></script>
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth-ui.js"></script>
+    <script src="js/register.js"></script>
 
 </body>
 

@@ -4,7 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecturer Management | CS Attendance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/lecturer-management.css">
+    <link rel="stylesheet" href="css/app-polish.css">
 </head>
 <body>
     <header class="topbar">
@@ -68,7 +75,7 @@
     </main>
 
     <!-- Register / Edit Lecturer -->
-    <div id="lecturerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="lecturerModal" class="app-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-card">
             <div class="modal-heading">
                 <div>
@@ -109,7 +116,7 @@
     </div>
 
     <!-- Course Assignment -->
-    <div id="coursesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="coursesModalTitle">
+    <div id="coursesModal" class="app-modal hidden" role="dialog" aria-modal="true" aria-labelledby="coursesModalTitle">
         <div class="modal-card">
             <div class="modal-heading">
                 <div>
@@ -127,6 +134,7 @@
         </div>
     </div>
 
+    <script src="js/config.js"></script>
     <script src="js/lecturer-management.js"></script>
 </body>
 </html>

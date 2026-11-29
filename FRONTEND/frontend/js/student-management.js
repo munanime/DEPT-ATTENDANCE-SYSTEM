@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+const API_URL = API_ORIGIN + "/api";
 const token = sessionStorage.getItem("attendanceToken");
 let currentUser = null;
 try { currentUser = JSON.parse(sessionStorage.getItem("attendanceUser") || "null"); } catch (_) {}

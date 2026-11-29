@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const path = require("path");
+// Load BACKEND/.env no matter which folder the server is started from
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const authRoutes = require("./routes/auth.routes");
 const registerRoutes = require("./routes/register.routes");
@@ -19,8 +21,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Homepage
-app.get("/", (req, res) => {
+// Health check
+app.get("/api/health", (req, res) => {
     res.json({
         success: true,
         message: "CS Attendance System Backend is running!"
@@ -50,7 +52,16 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/semesters", semesterRoutes);
 
 
+// Serve the website (so one deployment hosts both frontend and API)
+app.use(express.static(path.join(__dirname, "..", "FRONTEND", "frontend")));
+
+
 // Start Server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+// (Vercel imports `app` instead of listening on a port)
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;
