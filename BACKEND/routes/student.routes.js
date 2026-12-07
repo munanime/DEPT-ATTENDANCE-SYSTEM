@@ -551,12 +551,13 @@ router.post(
                 });
             }
 
-            // A reading with a reported accuracy worse than 50m is not
-            // reliable enough for a 50m attendance geofence.
-            if (accuracy > 50) {
+            // Keep GPS measurement quality separate from the venue geofence:
+            // venues now allow a 200m attendance radius, but we still require
+            // the device's reported GPS accuracy to be 200m or better.
+            if (accuracy > 200) {
                 return res.status(403).json({
                     success: false,
-                    message: "Your GPS accuracy is too low. Enable location services and try again in a clearer area.",
+                    message: "Your GPS reading must be accurate to 200m or better. This is separate from the venue's 200m attendance radius. Enable location services and try again in a clearer area.",
                     accuracy_m: Math.round(accuracy)
                 });
             }

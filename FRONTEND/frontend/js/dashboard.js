@@ -582,9 +582,9 @@ function getStudentGPSLocation() {
                     return;
                 }
 
-                if (accuracy > 50) {
+                if (accuracy > 200) {
                     reject(new Error(
-                        `Your GPS accuracy is approximately ${Math.round(accuracy)}m. A maximum of 50m is required. Move to an open area, enable device location services, and try again.`
+                        `Your GPS reading accuracy is approximately ${Math.round(accuracy)}m. It must be 200m or better. This GPS-quality limit is separate from the venue's 200m attendance radius. Move to an open area, enable device location services, and try again.`
                     ));
                     return;
                 }
