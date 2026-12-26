@@ -47,7 +47,7 @@ async function loadAdminDashboard() {
 
         const users = data.recent_users || [];
         byId("recentUsers").innerHTML = users.length
-            ? users.map(user => `<div class="user-item"><div><strong>${escapeHtml(user.full_name || "Unnamed user")}</strong><small>${escapeHtml(user.email || user.matric_number || "No contact details")}</small></div><span class="role-pill">${escapeHtml(user.role || "user")}</span></div>`).join("")
+            ? users.map(user => `<div class="user-item"><div><strong>${escapeHtml(user.full_name || "Unnamed user")}</strong><small>${escapeHtml(String(user.role || "").toLowerCase() === "student" ? (user.matric_number || "Student") : (user.email || user.matric_number || "No contact details"))}</small></div><span class="role-pill">${escapeHtml(user.role || "user")}</span></div>`).join("")
             : "<p>No users found.</p>";
 
         showMessage("Dashboard data loaded successfully.");

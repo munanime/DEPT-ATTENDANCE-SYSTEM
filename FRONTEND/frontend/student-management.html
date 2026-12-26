@@ -28,7 +28,7 @@
         <div id="pageMessage" class="message" role="status">Loading students…</div>
 
         <section class="toolbar panel">
-            <input id="searchInput" type="search" placeholder="Search name, email or matric number" aria-label="Search students">
+            <input id="searchInput" type="search" placeholder="Search student name or matric number" aria-label="Search students">
             <select id="departmentFilter" aria-label="Filter by department"><option value="">All departments</option></select>
             <select id="statusFilter" aria-label="Filter by account status"><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Deactivated</option></select>
             <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
@@ -37,8 +37,8 @@
         <section class="panel table-panel">
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Student</th><th>Matric number</th><th>Email</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody id="studentsTable"><tr><td colspan="6">Loading students…</td></tr></tbody>
+                    <thead><tr><th>Student</th><th>Matric number</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="studentsTable"><tr><td colspan="5">Loading students…</td></tr></tbody>
                 </table>
             </div>
         </section>

@@ -67,6 +67,10 @@
                 <h3 id="currentDate">Loading...</h3>
             </div>
 
+            <a class="class-list-shortcut" href="class-list-management.html">
+                <i class="bi bi-people"></i> Manage class lists
+            </a>
+
         </section>
 
 
@@ -178,7 +182,7 @@
                 <div class="form-group">
                     <label for="courseRosterSearch">Search students</label>
                     <input type="search" id="courseRosterSearch"
-                        placeholder="Search name, matric number or email">
+                        placeholder="Search name or matric number">
                 </div>
                 <div class="roster-export-actions">
                     <button type="button" id="exportRosterExcel">Download Excel</button>
@@ -195,11 +199,11 @@
                             <th>S/N</th>
                             <th>Student Name</th>
                             <th>Matric Number</th>
-                            <th>Email Address</th>
+                            
                         </tr>
                     </thead>
                     <tbody id="courseRosterTableBody">
-                        <tr><td colspan="4">Select a course to view enrolled students.</td></tr>
+                        <tr><td colspan="3">Select a course to view enrolled students.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -694,7 +698,7 @@
                             <tr>
                                 <th>Student Name</th>
                                 <th>Matric Number</th>
-                                <th>Email</th>
+                                
                                 <th>Status</th>
                                 <th>Time Recorded</th>
                             </tr>
@@ -703,7 +707,7 @@
                         <tbody id="attendanceRecordsTable">
 
                             <tr>
-                                <td colspan="5">
+                                <td colspan="4">
                                     No records available.
                                 </td>
                             </tr>

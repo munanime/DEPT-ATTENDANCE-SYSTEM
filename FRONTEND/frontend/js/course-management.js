@@ -276,7 +276,7 @@ function renderEnrolledStudents(enrolled) {
             <div class="student-row">
                 <div>
                     <strong>${escapeHtml(student.full_name || "Unnamed student")}</strong>
-                    <small>${escapeHtml(student.matric_number || student.email || "No student identifier")}</small>
+                    <small>${escapeHtml(student.matric_number || "No matric number")}</small>
                 </div>
                 <button class="small-button deactivate-button"
                     data-enrol-action="remove"
@@ -294,9 +294,7 @@ function renderAvailableStudents() {
 
         const name = (student.full_name || "").toLowerCase();
         const matric = (student.matric_number || "").toLowerCase();
-        const email = (student.email || "").toLowerCase();
-
-        return !search || name.includes(search) || matric.includes(search) || email.includes(search);
+        return !search || name.includes(search) || matric.includes(search);
     });
 
     $("availableStudents").innerHTML = available.length
@@ -304,7 +302,7 @@ function renderAvailableStudents() {
             <div class="student-row">
                 <div>
                     <strong>${escapeHtml(student.full_name || "Unnamed student")}</strong>
-                    <small>${escapeHtml(student.matric_number || student.email || "No student identifier")}</small>
+                    <small>${escapeHtml(student.matric_number || "No matric number")}</small>
                 </div>
                 <button class="small-button activate-button"
                     data-enrol-action="add"

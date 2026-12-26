@@ -60,7 +60,7 @@ async function loadStudents() {
     } catch (error) {
         console.error(error);
         showMessage(error.message, true);
-        $("studentsTable").innerHTML = `<tr><td colspan="6">Unable to load students.</td></tr>`;
+        $("studentsTable").innerHTML = `<tr><td colspan="5">Unable to load students.</td></tr>`;
     }
 }
 
@@ -69,14 +69,17 @@ function renderStudents() {
         const active = student.is_active !== false;
         const department = departmentMap[student.department_id] || "—";
         return `<tr>
-            <td><span class="student-name">${escapeHtml(student.full_name || "Unnamed student")}</span><span class="subtext">${escapeHtml(student.email || "")}</span></td>
+            <td><span class="student-name">${escapeHtml(student.full_name || "Unnamed student")}</span></td>
             <td>${escapeHtml(student.matric_number || "—")}</td>
-            <td>${escapeHtml(student.email || "—")}</td>
             <td>${escapeHtml(department)}</td>
             <td><span class="status-pill ${active ? "status-active" : "status-inactive"}">${active ? "Active" : "Deactivated"}</span></td>
-            <td><div class="action-group"><button class="small-button edit-button" data-action="edit" data-id="${escapeHtml(student.id)}">Edit</button><button class="small-button ${active ? "deactivate-button" : "activate-button"}" data-action="toggle" data-id="${escapeHtml(student.id)}">${active ? "Deactivate" : "Reactivate"}</button></div></td>
+            <td><div class="action-group">
+                <button class="small-button edit-button" data-action="edit" data-id="${escapeHtml(student.id)}">Edit</button>
+                <button class="small-button reset-button" data-action="reset-password" data-id="${escapeHtml(student.id)}">Reset password</button>
+                <button class="small-button ${active ? "deactivate-button" : "activate-button"}" data-action="toggle" data-id="${escapeHtml(student.id)}">${active ? "Deactivate" : "Reactivate"}</button>
+            </div></td>
         </tr>`;
-    }).join("") : `<tr><td colspan="6">No students match your search.</td></tr>`;
+    }).join("") : `<tr><td colspan="5">No students match your search.</td></tr>`;
 }
 
 function openModal(student = null) {
@@ -123,6 +126,32 @@ $("studentsTable").addEventListener("click", async event => {
     const student = studentsCache.find(item => item.id === button.dataset.id);
     if (!student) return;
     if (button.dataset.action === "edit") return openModal(student);
+
+    if (button.dataset.action === "reset-password") {
+        const matricNumber = String(student.matric_number || "").trim();
+        if (!matricNumber) {
+            showMessage("This student has no matriculation number. Update the record before resetting the password.", true);
+            return;
+        }
+        const confirmed = window.confirm(
+            `Reset ${student.full_name}'s password?\n\nTheir temporary password will be their matriculation number (${matricNumber}). They must choose a new password at their next login.`
+        );
+        if (!confirmed) return;
+
+        button.disabled = true;
+        try {
+            const data = await api(`/admin/students/${encodeURIComponent(student.id)}/reset-password`, {
+                method: "POST"
+            });
+            showMessage(data.message || `Password reset successfully for ${student.full_name}.`);
+            await loadStudents();
+        } catch (error) {
+            showMessage(error.message, true);
+            button.disabled = false;
+        }
+        return;
+    }
+
     const nextActive = student.is_active === false;
     const action = nextActive ? "reactivate" : "deactivate";
     const warning = nextActive

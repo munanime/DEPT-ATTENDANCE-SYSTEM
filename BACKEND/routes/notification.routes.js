@@ -15,9 +15,17 @@ async function authenticate(req, res, next) {
         const { data, error } = await authClient.auth.getUser(token);
         if (error || !data?.user) return res.status(401).json({ success: false, message: "Invalid or expired authentication token." });
         const { data: profile, error: profileError } = await supabaseAdmin
-            .from("profiles").select("id, full_name, role, department_id, is_active").eq("id", data.user.id).maybeSingle();
+            .from("profiles").select("id, full_name, role, department_id, is_active, must_change_password").eq("id", data.user.id).maybeSingle();
         if (profileError) throw profileError;
         if (!profile || profile.is_active === false) return res.status(403).json({ success: false, message: "Active user profile required." });
+        if (profile.role === "student" && profile.must_change_password === true) {
+            return res.status(403).json({
+                success: false,
+                code: "PASSWORD_CHANGE_REQUIRED",
+                must_change_password: true,
+                message: "You must change your password before accessing notifications."
+            });
+        }
         req.user = data.user;
         req.profile = profile;
         next();

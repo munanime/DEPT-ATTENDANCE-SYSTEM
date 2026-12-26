@@ -52,7 +52,7 @@ async function authenticate(req, res, next) {
         const { data: profile, error: profileError } =
             await req.supabase
                 .from("profiles")
-                .select("id, full_name, email, role, department_id")
+                .select("id, full_name, email, role, department_id, must_change_password")
                 .eq("id", data.user.id)
                 .single();
 
@@ -64,6 +64,15 @@ async function authenticate(req, res, next) {
         }
 
         req.profile = profile;
+
+        if (profile.role === "student" && profile.must_change_password === true) {
+            return res.status(403).json({
+                success: false,
+                code: "PASSWORD_CHANGE_REQUIRED",
+                must_change_password: true,
+                message: "You must change your password before accessing course features."
+            });
+        }
 
         next();
 

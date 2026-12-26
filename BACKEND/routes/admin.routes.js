@@ -226,6 +226,77 @@ router.put("/students/:studentId", adminOnly, async (req, res) => {
     }
 });
 
+// Reset a student's password to their matriculation number.
+// The student must choose a new password at their next login.
+router.post("/students/:studentId/reset-password", adminOnly, async (req, res) => {
+    try {
+        const studentId = String(req.params.studentId || "").trim();
+        if (!studentId) {
+            return res.status(400).json({ success: false, message: "Student ID is required." });
+        }
+
+        const { data: student, error: studentError } = await supabaseAdmin
+            .from("profiles")
+            .select("id, full_name, matric_number, role")
+            .eq("id", studentId)
+            .eq("role", "student")
+            .maybeSingle();
+
+        if (studentError) throw studentError;
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student not found." });
+        }
+
+        const initialPassword = String(student.matric_number || "").trim();
+        if (!initialPassword || initialPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "This student's matriculation number is missing or invalid. Update the student record before resetting the password."
+            });
+        }
+
+        // Set the restriction first. If the Auth password update fails, the
+        // student remains safely restricted and can contact the administrator.
+        const { error: flagError } = await supabaseAdmin
+            .from("profiles")
+            .update({ must_change_password: true })
+            .eq("id", student.id)
+            .eq("role", "student");
+
+        if (flagError) throw flagError;
+
+        const { error: passwordError } = await supabaseAdmin.auth.admin.updateUserById(
+            student.id,
+            { password: initialPassword }
+        );
+
+        if (passwordError) {
+            console.error("Admin student password reset failed:", passwordError.message);
+            return res.status(502).json({
+                success: false,
+                message: "The account was marked to require a password change, but the password reset failed. Please retry or contact technical support."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Student password reset successfully. The temporary password is the student's matriculation number; they must change it at next login.",
+            student: {
+                id: student.id,
+                full_name: student.full_name,
+                matric_number: student.matric_number,
+                must_change_password: true
+            }
+        });
+    } catch (error) {
+        console.error("Admin student password reset error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Unable to reset student password."
+        });
+    }
+});
+
 // Soft deactivate/reactivate a student; never delete attendance history.
 router.patch("/students/:studentId/status", adminOnly, async (req, res) => {
     try {

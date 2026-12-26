@@ -196,6 +196,17 @@ async function authenticateStudent(req, res, next) {
             });
         }
 
+        // Students must change their initial or administrator-reset password
+        // before accessing dashboard, attendance, or other student features.
+        if (student.must_change_password === true) {
+            return res.status(403).json({
+                success: false,
+                code: "PASSWORD_CHANGE_REQUIRED",
+                must_change_password: true,
+                message: "You must change your password before accessing student features."
+            });
+        }
+
         req.student = student;
         req.studentId = userId;
         req.studentSupabase = studentSupabase;

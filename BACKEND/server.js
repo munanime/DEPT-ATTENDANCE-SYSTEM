@@ -12,6 +12,7 @@ const lecturerRoutes = require("./routes/lecturer.routes");
 const adminRoutes = require("./routes/admin.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const semesterRoutes = require("./routes/semester.routes");
+const classListRoutes = require("./routes/class-list.routes");
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use("/api/admin", adminRoutes);
 // In-app notifications
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/semesters", semesterRoutes);
+app.use("/api/class-lists", classListRoutes);
 
 
 // Serve the website (so one deployment hosts both frontend and API)

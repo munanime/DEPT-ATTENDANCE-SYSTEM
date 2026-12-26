@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class List Management | CS Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/class-list-management.css">
+</head>
+<body>
+  <header class="cl-topbar">
+    <a class="cl-brand" id="dashboardLink" href="admin-dashboard.html"><span class="cl-brand-mark">CS</span><span><strong>CS Attendance</strong><small>Class List Management</small></span></a>
+    <div class="cl-top-actions"><span id="staffName">Staff</span><button id="logoutButton" type="button">Log out</button></div>
+  </header>
+  <main class="cl-page">
+    <div class="cl-heading">
+      <div><span class="cl-eyebrow">STUDENT REGISTERS</span><h1>Class List Management</h1><p>Upload and manage departmental student registers by academic level.</p></div>
+      <a class="cl-back" id="backLink" href="admin-dashboard.html"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+    </div>
+    <div id="pageMessage" class="cl-message" role="status" aria-live="polite">Loading class lists…</div>
+    <section class="cl-card">
+      <div class="cl-card-heading"><div><h2><i class="bi bi-file-earmark-arrow-up"></i> Upload a class list</h2><p>Accepted formats: CSV, XLS and XLSX. Maximum file size: 10 MB.</p></div></div>
+      <form id="uploadForm" class="cl-form">
+        <div class="cl-field"><label for="listName">Class-list name</label><input id="listName" name="list_name" type="text" placeholder="e.g. 100 Level Class List" required maxlength="120"></div>
+        <div class="cl-field"><label for="academicLevel">Academic level</label><select id="academicLevel" name="academic_level" required><option value="">Select level</option><option value="100">100 Level</option><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option></select></div>
+        <div class="cl-field"><label for="academicYear">Academic year</label><input id="academicYear" name="academic_year" type="text" placeholder="e.g. 2026/2027" required maxlength="20"></div>
+        <div class="cl-field cl-file-field"><label for="classFile">Spreadsheet file</label><input id="classFile" name="file" type="file" accept=".csv,.xls,.xlsx" required><small>Use headings such as <b>Matric Number</b> and <b>Full Name</b>.</small></div>
+        <div class="cl-form-actions"><button id="uploadButton" class="cl-primary" type="submit"><i class="bi bi-cloud-upload"></i> Upload class list</button><button class="cl-secondary" type="reset">Clear form</button></div>
+      </form>
+      <div class="cl-note"><i class="bi bi-info-circle"></i><span>Uploading creates a class register only. It does <strong>not</strong> enrol students in courses. Students enrol themselves separately.</span></div>
+    </section>
+    <section class="cl-card cl-register-card">
+      <div class="cl-card-heading cl-register-heading"><div><h2><i class="bi bi-people"></i> Uploaded class lists</h2><p>View the students in each register or delete a register that is no longer needed.</p></div><div class="cl-filters"><label class="visually-hidden" for="levelFilter">Filter by academic level</label><select id="levelFilter"><option value="">All levels</option><option value="100">100 Level</option><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option></select><button id="refreshLists" class="cl-secondary" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div></div>
+      <div class="cl-table-wrap"><table class="cl-table"><thead><tr><th>Class list</th><th>Level</th><th>Academic year</th><th>Students</th><th>Uploaded</th><th>Actions</th></tr></thead><tbody id="classListsBody"><tr><td colspan="6" class="cl-empty">Loading class lists…</td></tr></tbody></table></div>
+    </section>
+    <section id="studentPanel" class="cl-card" hidden>
+      <div class="cl-card-heading cl-register-heading"><div><h2 id="studentPanelTitle">Class register</h2><p id="studentPanelSummary"></p></div><button id="closeStudents" class="cl-secondary" type="button">Close</button></div>
+      <div class="cl-student-tools"><input id="studentSearch" type="search" placeholder="Search by name or matric number" aria-label="Search students"><span id="studentCount"></span></div>
+      <div class="cl-table-wrap"><table class="cl-table"><thead><tr><th>#</th><th>Full name</th><th>Matric number</th><th>Account match</th></tr></thead><tbody id="studentsBody"></tbody></table></div>
+    </section>
+    <footer class="cl-footer">CS Attendance Management System · Department of Computer Science</footer>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/class-list-management.js"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#082f21">
 
-    <title>Login | CS Attendance System</title>
+    <title>Student Login | CS Attendance System</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,16 +70,16 @@
 
                 <div class="auth-card">
 
-                    <h1 class="auth-title">Welcome Back</h1>
-                    <p class="auth-description mb-4">Sign in to access your attendance dashboard.</p>
+                    <h1 class="auth-title">Student Login</h1>
+                    <p class="auth-description mb-4">Sign in with your matriculation number to access your attendance dashboard.</p>
 
-                    <form id="loginForm">
+                    <form id="loginForm" data-login-type="student">
 
                         <div class="mb-3">
-                            <label for="email" class="form-label">Email Address</label>
+                            <label for="matric_number" class="form-label">Matriculation Number</label>
                             <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                                <input type="email" id="email" class="form-control" placeholder="Enter your email" autocomplete="email" name="email" required>
+                                <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+                                <input type="text" id="matric_number" class="form-control" placeholder="e.g. 2023/253290" autocomplete="username" name="matric_number" required>
                             </div>
                         </div>
                         <div class="mb-3">
@@ -99,14 +99,14 @@
 
                     </form>
 
-                    <p class="text-center small mt-4 mb-2">
-                        <a href="forgot-password.html" class="fw-bold">Forgot Password?</a>
+                    <p class="text-center small mt-4 mb-2 text-secondary">
+                        If you cannot access your account, contact the department administrator for a password reset.
                     </p>
 
                     <hr class="my-3">
 
                     <div class="text-center small">
-                        <p class="text-secondary mb-2">Don't have an account? <a href="register.html" class="fw-bold">Create Account</a></p>
+                        <p class="text-secondary mb-2">Are you a lecturer or administrator? <a href="staff-login.html" class="fw-bold">Staff Login</a></p>
                         <a href="index.html" class="text-secondary"><i class="bi bi-arrow-left"></i> Back to Home</a>
                     </div>
 
@@ -120,7 +120,7 @@
     <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/auth-ui.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/auth-login.js"></script>
 
 </body>
 

@@ -366,14 +366,14 @@ function renderCourseRoster(students) {
     tbody.innerHTML = "";
 
     if (!students.length) {
-        tbody.innerHTML = '<tr><td colspan="4">No students match your search.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3">No students match your search.</td></tr>';
         return;
     }
 
     students.forEach((student, index) => {
         const row = document.createElement("tr");
         [index + 1, student.full_name || "Unknown Student",
-            student.matric_number || "N/A", student.email || "N/A"
+            student.matric_number || "N/A"
         ].forEach(value => {
             const cell = document.createElement("td");
             cell.textContent = value;
@@ -388,7 +388,7 @@ if (courseRosterSearch) {
     courseRosterSearch.addEventListener("input", function () {
         const query = this.value.trim().toLowerCase();
         const filtered = lecturerCourseRoster.filter(student =>
-            [student.full_name, student.matric_number, student.email]
+            [student.full_name, student.matric_number]
                 .some(value => String(value || "").toLowerCase().includes(query))
         );
         renderCourseRoster(filtered);
@@ -417,11 +417,10 @@ if (exportRosterExcelButton) {
         const rows = lecturerCourseRoster.map((student, index) => ({
             "S/N": index + 1,
             "Student Name": student.full_name || "Unknown Student",
-            "Matric Number": student.matric_number || "N/A",
-            "Email Address": student.email || "N/A"
+            "Matric Number": student.matric_number || "N/A"
         }));
         const worksheet = XLSX.utils.json_to_sheet(rows);
-        worksheet["!cols"] = [{ wch: 8 }, { wch: 30 }, { wch: 22 }, { wch: 32 }];
+        worksheet["!cols"] = [{ wch: 8 }, { wch: 30 }, { wch: 22 }];
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Enrolled Students");
         const code = String(activeRosterCourse.course_code || "Course").replace(/[^a-z0-9_-]/gi, "_");
@@ -451,12 +450,11 @@ if (exportRosterPDFButton) {
         doc.text(`Total enrolled students: ${lecturerCourseRoster.length}`, 14, 34);
         doc.autoTable({
             startY: 42,
-            head: [["S/N", "Student Name", "Matric Number", "Email Address"]],
+            head: [["S/N", "Student Name", "Matric Number"]],
             body: lecturerCourseRoster.map((student, index) => [
                 index + 1,
                 student.full_name || "Unknown Student",
-                student.matric_number || "N/A",
-                student.email || "N/A"
+                student.matric_number || "N/A"
             ]),
             styles: { fontSize: 8 },
             headStyles: { fillColor: [30, 64, 175] }
@@ -901,16 +899,6 @@ async function loadSessionAttendance(sessionId, options = {}) {
                     "N/A";
 
 
-                // EMAIL
-
-                const emailCell = document.createElement("td");
-
-                emailCell.textContent =
-                    student.email ||
-                    record.email ||
-                    "N/A";
-
-
                 // STATUS
 
                 const statusCell = document.createElement("td");
@@ -948,7 +936,6 @@ async function loadSessionAttendance(sessionId, options = {}) {
                 row.append(
                     nameCell,
                     matricCell,
-                    emailCell,
                     statusCell,
                     timeCell
                 );
