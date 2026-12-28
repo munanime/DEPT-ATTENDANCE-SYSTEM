@@ -63,13 +63,13 @@
     formData.append("list_name", $("listName").value.trim());
     formData.append("academic_year", $("academicYear").value.trim());
     const button = $("uploadButton"); button.disabled = true; button.innerHTML = '<i class="bi bi-hourglass-split"></i> Uploading…';
-    showMessage("Uploading class list. Please wait…");
+    showMessage(`Uploading ${file.name}. Student accounts are being processed in small parallel batches; please keep this page open…`);
     try {
       const result = await request("/upload", {method:"POST", body:formData});
       const summary = result.summary || {};
       $("uploadForm").reset();
       await loadLists();
-      showMessage(`${result.message} ${summary.total_students ?? 0} students processed; ${summary.matched_existing_accounts ?? 0} existing accounts matched; ${summary.unmatched_records ?? 0} not yet activated.`, "success");
+      showMessage(`${result.message} ${summary.total_students ?? 0} students processed; ${summary.newly_created_accounts ?? 0} new accounts created; ${summary.matched_existing_accounts ?? 0} existing accounts matched.`, "success");
     } catch (error) { showMessage(error.message, "error"); }
     finally { button.disabled = false; button.innerHTML = '<i class="bi bi-cloud-upload"></i> Upload class list'; }
   });

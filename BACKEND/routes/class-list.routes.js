@@ -152,32 +152,39 @@ router.post("/upload", staffOnly, upload.single("file"), async (req, res) => {
             if (!profileByMatric.has(key)) profileByMatric.set(key, profile);
         }
 
-        // Create Auth + profile records only for matric numbers that do not
-        // already belong to a student profile. Existing accounts are untouched.
-        const accountResults = [];
-        for (const student of students) {
-            let profile = profileByMatric.get(student.normalized_matric);
-            if (profile) {
-                accountResults.push({ student, profile, created: false });
-                continue;
-            }
+        // Validate all new-account passwords before making any Auth changes.
+        const newStudents = students.filter(student => !profileByMatric.has(student.normalized_matric));
+        const tooShort = newStudents.find(student => student.matric_number.length < 6);
+        if (tooShort) {
+            throw new Error(`The matriculation number for ${tooShort.matric_number} is shorter than Supabase's minimum password length. This student account cannot be created with the matriculation number as its initial password.`);
+        }
 
-            if (student.matric_number.length < 6) {
-                throw new Error(`The matriculation number for ${student.matric_number} is shorter than Supabase's minimum password length. This student account cannot be created with the matriculation number as its initial password.`);
+        // Process a small number of Auth operations concurrently. This avoids
+        // hundreds of sequential network round-trips without flooding Supabase.
+        const ACCOUNT_CONCURRENCY = 5;
+        const accountResults = new Array(students.length);
+        let nextIndex = 0;
+        let firstWorkerError = null;
+
+        async function createOrMatchStudent(student) {
+            const existingProfile = profileByMatric.get(student.normalized_matric);
+            if (existingProfile) {
+                return { student, profile: existingProfile, created: false };
             }
 
             const internalEmail = generateStudentEmail(student.matric_number);
-            const { data: createdAuth, error: createAuthError } = await supabaseAdmin.auth.admin.createUser({
-                email: internalEmail,
-                password: student.matric_number,
-                email_confirm: true,
-                user_metadata: {
-                    full_name: student.full_name,
-                    role: "student",
-                    matric_number: student.matric_number,
-                    department_id: req.staff.department_id
-                }
-            });
+            const { data: createdAuth, error: createAuthError } =
+                await supabaseAdmin.auth.admin.createUser({
+                    email: internalEmail,
+                    password: student.matric_number,
+                    email_confirm: true,
+                    user_metadata: {
+                        full_name: student.full_name,
+                        role: "student",
+                        matric_number: student.matric_number,
+                        department_id: req.staff.department_id
+                    }
+                });
 
             if (createAuthError || !createdAuth?.user?.id) {
                 console.error("Student Auth account creation failed:", createAuthError?.message);
@@ -187,13 +194,12 @@ router.post("/upload", staffOnly, upload.single("file"), async (req, res) => {
             const authUser = createdAuth.user;
             createdAuthUserIds.push(authUser.id);
 
-            // Supabase projects may have an auth.users trigger that creates this
-            // row. Update that row when present; otherwise create the profile.
-            const { data: triggeredProfile, error: triggeredProfileError } = await supabaseAdmin
-                .from("profiles")
-                .select("id, role")
-                .eq("id", authUser.id)
-                .maybeSingle();
+            // The auth.users trigger may have already created the profile row.
+            const { data: triggeredProfile, error: triggeredProfileError } =
+                await supabaseAdmin.from("profiles")
+                    .select("id, role")
+                    .eq("id", authUser.id)
+                    .maybeSingle();
             if (triggeredProfileError) throw triggeredProfileError;
             if (triggeredProfile && triggeredProfile.role !== "student") {
                 throw new Error(`The newly created account for ${student.matric_number} has an unexpected profile role. Please contact technical support.`);
@@ -209,18 +215,45 @@ router.post("/upload", staffOnly, upload.single("file"), async (req, res) => {
             };
 
             const profileWrite = triggeredProfile
-                ? await supabaseAdmin.from("profiles").update(profilePayload).eq("id", authUser.id).eq("role", "student").select("id, full_name, email, role, matric_number, department_id, must_change_password").single()
-                : await supabaseAdmin.from("profiles").insert({ id: authUser.id, ...profilePayload }).select("id, full_name, email, role, matric_number, department_id, must_change_password").single();
+                ? await supabaseAdmin.from("profiles")
+                    .update(profilePayload)
+                    .eq("id", authUser.id)
+                    .eq("role", "student")
+                    .select("id, full_name, email, role, matric_number, department_id, must_change_password")
+                    .single()
+                : await supabaseAdmin.from("profiles")
+                    .insert({ id: authUser.id, ...profilePayload })
+                    .select("id, full_name, email, role, matric_number, department_id, must_change_password")
+                    .single();
 
             if (profileWrite.error || !profileWrite.data) {
                 console.error("Student profile creation failed:", profileWrite.error?.message);
                 throw new Error(`Auth account was created for ${student.matric_number}, but its student profile could not be saved. Do not upload this same list repeatedly; contact technical support before retrying.`);
             }
 
-            profile = profileWrite.data;
-            profileByMatric.set(student.normalized_matric, profile);
-            accountResults.push({ student, profile, created: true });
+            return { student, profile: profileWrite.data, created: true };
         }
+
+        async function accountWorker() {
+            while (!firstWorkerError) {
+                const index = nextIndex++;
+                if (index >= students.length) return;
+                try {
+                    accountResults[index] = await createOrMatchStudent(students[index]);
+                } catch (error) {
+                    firstWorkerError = error;
+                    return;
+                }
+            }
+        }
+
+        await Promise.all(
+            Array.from(
+                { length: Math.min(ACCOUNT_CONCURRENCY, students.length) },
+                () => accountWorker()
+            )
+        );
+        if (firstWorkerError) throw firstWorkerError;
 
         const { data: classList, error: listError } = await supabaseAdmin
             .from("class_lists")
@@ -237,14 +270,22 @@ router.post("/upload", staffOnly, upload.single("file"), async (req, res) => {
         if (listError) throw listError;
         createdListId = classList.id;
 
-        const studentRecords = accountResults.map(({ student, profile }) => ({
+        const studentRecords = accountResults.map(({ student, profile, created }) => ({
             class_list_id: classList.id,
             profile_id: profile.id,
             full_name: student.full_name,
-            matric_number: student.matric_number
+            matric_number: student.matric_number,
+            account_created: created
         }));
-        const { error: studentsError } = await supabaseAdmin.from("class_list_students").insert(studentRecords);
-        if (studentsError) throw studentsError;
+        // Insert register rows in batches to keep each PostgREST request modest.
+        const REGISTER_BATCH_SIZE = 250;
+        for (let offset = 0; offset < studentRecords.length; offset += REGISTER_BATCH_SIZE) {
+            const batch = studentRecords.slice(offset, offset + REGISTER_BATCH_SIZE);
+            const { error: studentsError } = await supabaseAdmin
+                .from("class_list_students")
+                .insert(batch);
+            if (studentsError) throw studentsError;
+        }
 
         return res.status(201).json({
             success: true,
@@ -316,7 +357,7 @@ router.get("/:id", staffOnly, async (req, res) => {
         if (!classList) return res.status(404).json({ success: false, message: "Class list not found." });
 
         const { data: students, error: studentsError } = await supabaseAdmin.from("class_list_students")
-            .select("id, profile_id, full_name, matric_number, created_at")
+            .select("id, profile_id, full_name, matric_number, account_created, created_at")
             .eq("class_list_id", classList.id)
             .order("full_name", { ascending: true });
         if (studentsError) throw studentsError;
